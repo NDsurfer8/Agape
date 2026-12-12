@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BookBack: missed calls, booked by text</title>
+<meta name="description" content="BookBack texts every caller you miss within seconds, quotes your prices, and books them into your open times. Built for pool, pressure washing, detailing and home service pros.">
+<meta property="og:title" content="BookBack: missed calls, booked by text">
+<meta property="og:description" content="BookBack texts every caller you miss within seconds, quotes your prices, and books them into your open times. Built for pool, pressure washing, detailing and home service pros.">
+<meta name="theme-color" content="#15171c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<style>
+.hero { padding: clamp(48px, 8vw, 88px) 0 clamp(48px, 7vw, 80px); }
+.hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(36px, 6vw, 72px); align-items: center; }
+@media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+.hero h1 { font-size: clamp(2.7rem, 6.2vw, 4.6rem); margin-top: 16px; }
+.hero h1 em { font-style: normal; color: var(--orange); }
+.lede { font-size: 1.2rem; color: var(--ink-2); max-width: 32em; margin-top: 22px; }
+.cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+.small-print { margin-top: 18px; color: var(--muted); font-weight: 600; font-size: .95rem; display: flex; gap: 18px; flex-wrap: wrap; }
+.small-print span { display: inline-flex; align-items: center; gap: 6px; }
+.small-print svg { color: var(--green); }
+
+.phone { background: var(--night); border-radius: 40px; padding: 14px; box-shadow: 0 40px 80px -40px rgba(21,23,28,.6); max-width: 380px; margin-left: auto; width: 100%; }
+@media (max-width: 900px) { .phone { margin: 0 auto; } }
+.screen { background: #0e1014; border-radius: 30px; padding: 18px 14px 16px; min-height: 560px; display: flex; flex-direction: column; gap: 9px; }
+.contact { text-align: center; color: #c9ced8; font-size: .82rem; font-weight: 600; padding-bottom: 8px; border-bottom: 1px solid #23272f; margin-bottom: 4px; }
+.contact b { display: block; color: #fff; font-size: .98rem; }
+.missed { align-self: center; display: inline-flex; gap: 6px; align-items: center; background: #2a1a14; color: #ffb08a; font-size: .78rem; font-weight: 700; padding: 6px 11px; border-radius: 999px; }
+.b { max-width: 84%; padding: 9px 13px; border-radius: 18px; font-size: .9rem; line-height: 1.4; opacity: 0; transform: translateY(8px); animation: pop .45s ease forwards; }
+.b.biz { align-self: flex-start; background: #23272f; color: #f2f3f5; border-bottom-left-radius: 6px; }
+.b.cust { align-self: flex-end; background: var(--orange); color: #fff; border-bottom-right-radius: 6px; }
+.alert { margin-top: auto; background: #f7f5f0; color: var(--ink); border-radius: 16px; padding: 11px 13px; font-size: .84rem; opacity: 0; transform: translateY(8px); animation: pop .45s ease forwards; }
+.alert b { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); margin-bottom: 2px; }
+@keyframes pop { to { opacity: 1; transform: none; } }
+
+section.block { padding: clamp(56px, 8vw, 96px) 0; }
+.head { max-width: 40em; margin-bottom: 40px; }
+.head h2 { font-size: clamp(2rem, 4.4vw, 3rem); margin-top: 12px; }
+.head p { color: var(--ink-2); font-size: 1.12rem; margin-top: 14px; }
+
+.versus { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 760px) { .versus { grid-template-columns: 1fr; } }
+.vs { border-radius: var(--r-lg); padding: 28px; border: 1px solid var(--line); background: var(--card); }
+.vs.us { background: var(--night); color: #fff; border-color: var(--night); }
+.vs h3 { font-size: 1.35rem; }
+.vs .tag { font-size: .8rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.vs.us .tag { color: var(--orange); }
+.vs ol { margin: 16px 0 0; padding-left: 20px; display: grid; gap: 8px; color: var(--ink-2); }
+.vs.us ol { color: #d5d9e0; }
+.quote { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: var(--bg); font-size: .95rem; color: var(--ink-2); }
+.vs.us .quote { background: #23272f; color: #f2f3f5; }
+
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 28px; box-shadow: var(--shadow); }
+.step .n { width: 40px; height: 40px; border-radius: 12px; background: var(--orange-tint); color: var(--orange-deep); display: grid; place-items: center; font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 1.15rem; }
+.step h3 { font-size: 1.3rem; margin-top: 18px; }
+.step p { color: var(--ink-2); margin-top: 8px; }
+
+.trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 860px) { .trust { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .trust { grid-template-columns: 1fr; } }
+.t { display: flex; gap: 12px; align-items: flex-start; padding: 20px; border-radius: var(--r-md); background: var(--card); border: 1px solid var(--line); }
+.t svg { color: var(--green); flex: none; margin-top: 2px; }
+.t b { display: block; }
+.t span { color: var(--ink-2); font-size: .95rem; }
+
+.price { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: stretch; }
+@media (max-width: 860px) { .price { grid-template-columns: 1fr; } }
+.plan { background: var(--night); color: #fff; border-radius: var(--r-lg); padding: 34px; }
+.plan .amt { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 3.6rem; line-height: 1; margin-top: 10px; }
+.plan .amt small { font-size: 1.1rem; font-weight: 600; color: #c9ced8; }
+.plan ul { list-style: none; padding: 0; margin: 22px 0 26px; display: grid; gap: 10px; color: #e3e6eb; }
+.plan li { display: flex; gap: 10px; }
+.plan li svg { color: var(--orange); flex: none; margin-top: 3px; }
+.math { background: var(--orange-tint); border-radius: var(--r-lg); padding: 30px; display: flex; flex-direction: column; justify-content: center; }
+.math h3 { font-size: 1.5rem; }
+.math p { color: var(--ink-2); margin-top: 10px; }
+.math .big { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 2.2rem; color: var(--orange-deep); margin-top: 14px; }
+
+.form-wrap { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(24px, 4vw, 40px); box-shadow: var(--shadow); max-width: 760px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+label { display: block; font-weight: 700; font-size: .95rem; margin-bottom: 6px; }
+input, select, textarea { width: 100%; font: inherit; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); }
+textarea { min-height: 96px; resize: vertical; }
+.field { margin-top: 16px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; font-size: .9rem; color: var(--ink-2); margin-top: 18px; }
+.check input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+.hp { position: absolute; left: -9999px; }
+
+.faq details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+.faq summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--orange-deep); font-size: 1.4rem; line-height: 1; }
+.faq details[open] summary::after { content: "–"; }
+.faq p { color: var(--ink-2); margin-top: 10px; max-width: 46em; }
+
+.final { background: var(--night); color: #fff; border-radius: var(--r-lg); padding: clamp(40px, 6vw, 70px); text-align: center; }
+.final h2 { font-size: clamp(2rem, 4.4vw, 3rem); }
+.final p { color: #c9ced8; margin: 14px auto 26px; max-width: 30em; font-size: 1.1rem; }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6a2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/><path d="M15 3h6v6M21 3l-6 6"/></svg></span>BookBack</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/#faq">FAQ</a>
+      <a class="btn btn-primary" href="/#trial">Free trial</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">For pool, detailing &amp; home service pros</span>
+      <h1>Missed a call? <em>It's already booked.</em></h1>
+      <p class="lede">BookBack texts every caller you miss within seconds, quotes your prices and books them into your open times. You just get a text that says <b>"New booking."</b></p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#trial">Start a free 30-day trial</a>
+        <a class="btn btn-ghost" href="#how">See how it works</a>
+      </div>
+      <p class="small-print"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>No app to learn</span><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Keep your number</span><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Cancel anytime</span></p>
+    </div>
+
+    <div class="phone" role="img" aria-label="Example text conversation: a missed caller is texted back, asked for their address and name, offered three times with a price, books Monday at 8am, and the owner gets a new booking alert.">
+      <div class="screen">
+        <div class="contact"><b>Aloha Pool Care</b>Text message</div>
+        <div class="missed">📞 Missed call · 9:41 AM</div>
+        <div class="b biz" style="animation-delay:.3s">Hi, this is Aloha Pool Care! Sorry we missed your call. What can we help with?</div>
+        <div class="b cust" style="animation-delay:1.1s">my pool is turning green 😩</div>
+        <div class="b biz" style="animation-delay:1.9s">We can fix that! What's the address, and what name should I put this under?</div>
+        <div class="b cust" style="animation-delay:2.7s">1450 Ala Moana Blvd, Maria</div>
+        <div class="b biz" style="animation-delay:3.5s">Pool cleaning is usually $120–$160. I can do 1) Sat 9:00 AM 2) Mon 8:00 AM 3) Tue 8:00 AM. Which works?</div>
+        <div class="b cust" style="animation-delay:4.3s">2</div>
+        <div class="b biz" style="animation-delay:5.1s">You're booked for Mon 8:00 AM. Mike will see you then! 🙌</div>
+        <div class="alert" style="animation-delay:6s"><b><span>To Mike · BookBack</span><span>now</span></b>New booking: Pool cleaning · Mon 8:00 AM · Maria · 1450 Ala Moana Blvd · $120–$160</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Not just a text-back</span>
+      <h2>Most tools say "sorry." BookBack gets the job.</h2>
+      <p>A plain missed-call text still leaves you calling back, playing phone tag, and losing the customer to whoever answered first.</p>
+    </div>
+    <div class="versus">
+      <div class="vs">
+        <span class="tag">Basic text-back</span>
+        <h3>You still do the work</h3>
+        <div class="quote">"Sorry we missed you, we'll call you back soon."</div>
+        <ol><li>Customer waits</li><li>You call back hours later</li><li>They've already booked someone else</li></ol>
+      </div>
+      <div class="vs us">
+        <span class="tag">BookBack</span>
+        <h3>The job is booked before you're off the ladder</h3>
+        <div class="quote">"Pool cleaning is usually $120–$160. I can do Sat 9 AM, Mon 8 AM or Tue 8 AM."</div>
+        <ol><li>Asks what they need and where</li><li>Quotes <b>your</b> prices</li><li>Books one of <b>your</b> open times, and texts you the details</li></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="how" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">How it works</span>
+      <h2>Set up in a day. We do it for you.</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Keep your number</h3><p>Turn on "forward when unanswered" on your phone, or use a new number we give you. Your phone still rings first, every time.</p></div>
+      <div class="step"><div class="n">2</div><h3>Tell us your prices and hours</h3><p>Your services, price ranges, working hours and how long jobs take. We set it all up, usually within a day.</p></div>
+      <div class="step"><div class="n">3</div><h3>Get booked jobs by text</h3><p>Every missed caller gets a text in seconds. When they book, you get one text with the job, time, address, price and any photos.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Built to be trusted</span>
+      <h2>It's your business. It follows your rules.</h2>
+    </div>
+    <div class="trust">
+      <div class="t"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b>Only your prices</b><span>Quotes come from your price list. It never makes up a price or a discount.</span></p></div>
+      <div class="t"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b>Only your open times</b><span>Offers times inside your hours, and never books the same slot twice.</span></p></div>
+      <div class="t"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b>You can step in anytime</b><span>If a customer asks for you, it tells them you'll be in touch and texts you straight away.</span></p></div>
+      <div class="t"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b>Photos come to you</b><span>Customers can text a picture of the job, and it's sent along with the booking.</span></p></div>
+      <div class="t"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b>Polite and respectful</b><span>One text per missed call, and anyone who replies STOP is never texted again.</span></p></div>
+      <div class="t"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b>Nothing to install</b><span>It all happens by text. No app, no login, no new habits.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="pricing" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Pricing</span>
+      <h2>One rescued job pays for it.</h2>
+    </div>
+    <div class="price">
+      <div class="plan">
+        <span class="eyebrow" style="color:var(--orange)">Founding pilot</span>
+        <div class="amt">$99<small> / month</small></div>
+        <p style="color:#c9ced8;margin-top:6px">after a free 30-day trial · no card needed to start</p>
+        <ul>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Every missed call texted back in seconds</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Quotes, open times and booking by text</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Booking alerts to your phone, photos included</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Set up for you, changes any time you ask</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Cancel anytime</li>
+        </ul>
+        <a class="btn btn-primary" href="#trial">Start my free trial</a>
+      </div>
+      <div class="math">
+        <h3>Do the math</h3>
+        <p>If you miss just a few calls a week and one of them would have been a job, that's one job a month you're losing to someone else.</p>
+        <div class="big">1 job &gt; $99</div>
+        <p>Keep one customer a month and BookBack has paid for itself.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="trial" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Free 30-day trial</span>
+      <h2>Try it on your own calls.</h2>
+      <p>Tell us a little about your business. We'll text or call within one business day to set you up. No card needed.</p>
+    </div>
+    <div class="form-wrap">
+      <form name="trial" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company_website">
+        <input type="hidden" name="form-name" value="trial">
+        <p class="hp"><label>Leave this empty <input name="company_website" tabindex="-1" autocomplete="off"></label></p>
+        <div class="grid2">
+          <div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
+          <div><label for="business">Business name</label><input id="business" name="business" autocomplete="organization" required></div>
+        </div>
+        <div class="grid2 field">
+          <div><label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div>
+          <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        </div>
+        <div class="grid2 field">
+          <div><label for="trade">Your trade</label>
+            <select id="trade" name="trade" required>
+              <option value="">Choose one</option>
+              <option>Pool service</option><option>Pressure washing</option><option>Mobile detailing</option><option>Junk removal</option>
+              <option>Landscaping / lawn care</option><option>Cleaning</option><option>HVAC / plumbing / electrical</option><option>Other</option>
+            </select></div>
+          <div><label for="missed">Missed calls in a typical week</label>
+            <select id="missed" name="missed_calls">
+              <option>Not sure</option><option>1–5</option><option>6–15</option><option>16–30</option><option>More than 30</option>
+            </select></div>
+        </div>
+        <div class="field"><label for="notes">Anything else? <span style="font-weight:500;color:var(--muted)">(optional)</span></label><textarea id="notes" name="notes" placeholder="e.g. we're a 2-person crew in Honolulu, mostly weekly pool service"></textarea></div>
+        <label class="check"><input type="checkbox" name="sms_consent" value="yes">
+          <span>Text me about my trial. By checking this box, you agree to receive texts from BookBack about your trial and setup. Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of signing up. See our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms</a>.</span></label>
+        <div style="margin-top:22px"><button class="btn btn-primary" type="submit">Start my free trial</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="block faq" id="faq" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Questions</span><h2>Good questions.</h2></div>
+    <details><summary>Do I need a new phone number?</summary><p>No. You can keep your number and turn on "forward when unanswered" with your carrier, so only the calls you miss reach BookBack. Or we can give you a new local number that rings your phone first.</p></details>
+    <details><summary>Will customers know it's automated?</summary><p>The texts come from your business name and sound friendly and natural. If a customer wants a person, it tells them you'll be in touch and alerts you straight away.</p></details>
+    <details><summary>What if it gets something wrong?</summary><p>It only quotes from your price list and only offers your open times, so it can't invent a price or double-book you. If it isn't sure, it hands the conversation to you. You get every booking by text and can call the customer anytime.</p></details>
+    <details><summary>What about jobs that need a site visit to price?</summary><p>Mark those services "quote on site." BookBack books the visit without giving a price and tells the customer you'll confirm on the day.</p></details>
+    <details><summary>What do my customers see if they don't want texts?</summary><p>Every first text includes "Reply STOP to opt out." Anyone who opts out is never texted again.</p></details>
+    <details><summary>Which areas do you cover?</summary><p>We're starting with home service businesses in the United States.</p></details>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0">
+  <div class="wrap">
+    <div class="final">
+      <h2>Stop losing jobs to voicemail.</h2>
+      <p>Try BookBack free for 30 days. We'll set it up for you.</p>
+      <a class="btn btn-primary" href="#trial">Start my free trial</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6a2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/><path d="M15 3h6v6M21 3l-6 6"/></svg></span>BookBack</a>
+      <nav aria-label="Footer">
+        <a href="/#how">How it works</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/#trial">Free trial</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </nav>
+    </div>
+    <p class="foot-note">© 2026 BookBack. Text messages are sent on behalf of the businesses that use BookBack.</p>
+  </div>
+</footer>
+</body>
+</html>
