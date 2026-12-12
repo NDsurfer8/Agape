@@ -36,7 +36,7 @@ cd functions
 npm install
 npm run simulate                    # chat as a customer, offline rules
 OPENAI_API_KEY=sk-... npm run simulate   # same, with the real AI
-npm test                            # 49 tests
+npm test                            # 83 tests
 ```
 
 In the simulator: `/call` = missed call, `/photo text` = send a photo, `/owner text` = text as the owner (e.g. `/owner BLOCK Fri`), `/reset`, `/quit`.
@@ -134,7 +134,7 @@ functions/src/
   twilio.ts     signature checks, TwiML, sending texts
   store.ts      Firestore (and in-memory for tests)
   index.ts      Firebase wiring
-functions/test/ 49 tests
+functions/test/ 83 tests
 firestore.rules  no direct client access; only the server reads and writes
 ```
 
