@@ -34,6 +34,8 @@ export interface OwnerState {
   blockedDates?: string[];
   /** The customer the owner's next plain text goes to: whoever the latest alert was about. */
   replyTo?: string;
+  /** "YYYY-MM-DD" (business time) the owner's morning job list was last sent (automation: reminders). */
+  lastMorningListDate?: string;
 }
 
 export interface Business extends OwnerState {

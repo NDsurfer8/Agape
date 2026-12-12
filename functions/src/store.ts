@@ -32,7 +32,7 @@ export interface Store {
   conversationsUpdated(businessId: string, fromIso: string, toIso: string): Promise<Conversation[]>;
 }
 
-const ownerKeys = ["paused", "blockedDates", "replyTo"] as const satisfies ReadonlyArray<keyof OwnerState>;
+const ownerKeys = ["paused", "blockedDates", "replyTo", "lastMorningListDate"] as const satisfies ReadonlyArray<keyof OwnerState>;
 
 function settingsOnly(b: Business): Business {
   const out = { ...b };

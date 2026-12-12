@@ -59,6 +59,12 @@ Commands must be the whole text, in any capitals, with or without punctuation (`
 
 The latest alert decides who a reply goes to, so if two alerts arrive close together, check the name in "Sent to …". These settings live in `businesses/{id}/owner/state`, so re-running `add-business` doesn't undo them.
 
+## Automations
+
+Run once an hour, each switched on per business in `automations` (missing means off). Paused businesses are skipped, and opted-out customers are never texted.
+
+- **Reminders** (`reminders`): from 5 PM, each customer booked for tomorrow gets one text: "Reply 1 to confirm or 2 to change the time." 1 marks the booking confirmed; 2 tells the owner, whose next text goes to that customer. From 6 AM the owner gets one text listing today's jobs.
+
 ## What you need to go live
 
 | Account | What for | Rough cost (check current pricing) |

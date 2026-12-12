@@ -7,6 +7,7 @@
 import { randomUUID } from "node:crypto";
 import { handleInbound, missedCallText, newConversation } from "./engine.ts";
 import type { Llm } from "./llm.ts";
+import { handleReminderReply } from "./jobs/reminders.ts";
 import { onOwnerSms } from "./owner.ts";
 import type { Store } from "./store.ts";
 import { twiml, type SmsSender } from "./twilio.ts";
@@ -91,6 +92,10 @@ export async function onSms(params: Record<string, string>, d: HandlerDeps): Pro
     const url = params[`MediaUrl${i}`];
     if (url) media.push(url);
   }
+
+  // "1" / "2" after a day-before reminder. STOP, START and HELP never match, so they still reach the engine.
+  const reminderReply = await handleReminderReply(b, from, params.Body ?? "", d);
+  if (reminderReply) return xml(twiml.message(reminderReply));
 
   const existing = await d.store.conversation(b.id, from);
   const result = await handleInbound(b, existing, from, params.Body ?? "", media, {
