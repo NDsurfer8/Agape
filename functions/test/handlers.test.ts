@@ -105,3 +105,16 @@ test("a failed owner alert doesn't stop the customer's reply", async () => {
   const r = await onSms(sms(b.twilioNumber, "talk to a person please"), d);
   assert.match(r.body, /let Mike know/);
 });
+
+test("offline demo: a bare name in reply to 'what name' is taken, so it moves on to open times", async () => {
+  const { b, d } = setup();
+  const CUSTOMER = "+18085550123";
+  await onVoiceStatus({ To: b.twilioNumber, From: CUSTOMER, DialCallStatus: "no-answer" }, d);
+  const say = async (Body: string) => (await onSms({ To: b.twilioNumber, From: CUSTOMER, Body }, d)).body;
+  await say("I need a pool cleaning");
+  assert.match(await say("1108 auahai st honolulu hi"), /name/i);
+  const next = await say("Noah Duran");
+  assert.doesNotMatch(next, /what name/i);
+  const convo = await d.store.conversation(b.id, CUSTOMER);
+  assert.equal(convo?.lead.name, "Noah");
+});

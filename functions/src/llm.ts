@@ -117,6 +117,7 @@ Rules:
 - quantity: a number in the service's unit (e.g. "about 800 square feet" -> 800). null if not given.
 - chosenSlot: the number of the offered time the customer picked ("the 2nd", "Thursday works", "2pm"). null if unclear or none offered.
 - wantsHuman: true if they ask for a person/owner/callback, are upset, or want something outside booking a listed service.
+- name: the customer's name. If the business asked for a name and the customer replied with just a name ("Noah", "noah duran"), that is the name.
 - question: a direct question they asked (e.g. "do you come to Kailua?"), else null.
 - Carry over details given earlier in the conversation too.`;
     return this.json<Extraction>("extraction", EXTRACT_SCHEMA, system, transcript(c));
@@ -144,6 +145,27 @@ ${input.plain}`;
 
 const WORD_NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3, first: 1, second: 2, third: 3, "1st": 1, "2nd": 2, "3rd": 3 };
 
+const NOT_NAME_REPLIES = new Set(["yes", "yeah", "yep", "no", "nope", "ok", "okay", "sure", "thanks", "thank", "hi", "hello", "hey", "why", "what", "stop", "help"]);
+
+/**
+ * A bare reply to the business asking for a name ("Noah", "noah duran"): up to 3 words of letters.
+ * Returns the first name, capitalized, or null.
+ */
+function answeredName(c: Conversation, notNames: Set<string>): string | null {
+  for (let i = c.messages.length - 1; i > 0; i--) {
+    const m = c.messages[i]!;
+    const prev = c.messages.slice(0, i).reverse().find((x) => x.role !== "system");
+    if (m.role !== "customer" || prev?.role !== "assistant" || !/\bname\b/i.test(prev.text)) continue;
+    const t = m.text.trim().replace(/[.!]+$/, "");
+    if (!/^[A-Za-z][A-Za-z'-]*(?:\s+[A-Za-z][A-Za-z'-]*){0,2}$/.test(t)) continue;
+    const first = t.split(/\s+/)[0]!;
+    const cap = first[0]!.toUpperCase() + first.slice(1).toLowerCase();
+    if (NOT_NAME_REPLIES.has(first.toLowerCase()) || notNames.has(cap)) continue;
+    return cap;
+  }
+  return null;
+}
+
 /** A simple rule-based stand-in for the AI, so the demo runs with no API key. */
 export class RuleLlm implements Llm {
   async extract(business: Business, c: Conversation): Promise<Extraction> {
@@ -159,10 +181,11 @@ export class RuleLlm implements Llm {
     const qty = all.match(/(\d[\d,]*)\s*(sq\.?\s*ft|square\s*feet|sqft|ft|rooms?|windows?|items?|hours?)/);
     const addr = all.match(/\b(\d{1,6}\s+[a-z0-9.' ]+?\s(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|pl|place|way|blvd|ct|court|loop|pkwy|hwy)\b\.?)/);
     const NOT_NAMES = new Set(["At", "In", "On", "The", "A", "An", "Here", "Not", "Just", "So", "Very", "Really", "Looking", "Interested", "Calling"]);
-    const name = [...customer]
+    const phrased = [...customer]
       .reverse()
       .map((m) => m.text.match(/(?:\b[Ii]'m|\b[Ii] am|\b[Tt]his is|\b[Mm]y name is|\b[Nn]ame's|\b[Ii]t's)\s+([A-Z][a-z]+)/))
       .find((m) => m && !NOT_NAMES.has(m[1]!));
+    const name = phrased ? phrased[1]! : answeredName(c, NOT_NAMES);
 
     let chosenSlot: number | null = null;
     if (c.offeredSlots.length) {
@@ -176,7 +199,7 @@ export class RuleLlm implements Llm {
     }
 
     return {
-      name: name ? name[1]! : null,
+      name,
       serviceId,
       quantity: qty ? Number(qty[1]!.replace(/,/g, "")) : null,
       address: addr ? addr[1]!.replace(/\b\w/g, (ch) => ch.toUpperCase()) : null,
