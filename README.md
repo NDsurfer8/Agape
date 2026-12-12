@@ -36,7 +36,7 @@ cd functions
 npm install
 npm run simulate                    # chat as a customer, offline rules
 OPENAI_API_KEY=sk-... npm run simulate   # same, with the real AI
-npm test                            # 43 tests
+npm test                            # 49 tests
 ```
 
 In the simulator: `/call` = missed call, `/photo text` = send a photo, `/owner text` = text as the owner (e.g. `/owner BLOCK Fri`), `/reset`, `/quit`.
@@ -52,7 +52,7 @@ The owner texts the business's Twilio number from their own phone (`ownerPhone`)
 | `BLOCK Fri` | No new bookings that day. Also `today`, `tomorrow`, `12/18`, `Dec 18`. Existing bookings that day are kept, and the owner is told how many there are. |
 | `UNBLOCK Fri` | Undo a block. |
 | `STATUS` | Paused or on, blocked days, and this list. |
-| `SEND <text>` | Sends the text to the customer exactly as written, even if it looks like a command. |
+| `SEND <text>` | Sends the text to the customer exactly as written, even if it looks like a command. "Send me a photo…" is an ordinary message and is sent whole; SEND is dropped only when typed in capitals or in front of something command-like. |
 | anything else | Sent to the customer from the **latest alert** (booking, handover or forwarded message). Each alert ends with "(Reply here to text Maria)" and the owner gets "Sent to Maria." back. |
 
 Commands must be the whole text, in any capitals, with or without punctuation (`Status?` works). A longer sentence like "pause the weekly service until January" is sent to the customer. But a **short** text that looks like a command and isn't one exactly ("Paused", "pause please", "blocked fri") is **never** sent: the owner gets "Not sent. Did you mean PAUSE?" and can use `SEND` if they really meant it. Carrier words from the owner (`STOP`, `START`, `HELP`, `CANCEL`…) are never passed on either. Note that Twilio itself acts on them: if the owner texts `STOP` to the business number, Twilio stops all texts to the owner's phone, including booking alerts, until they text `START`. A `BLOCK` whose day can't be read is answered, never sent to a customer. Once the owner has texted a customer, the assistant stays out of that conversation. Only text is passed on, not photos.
@@ -125,7 +125,7 @@ functions/src/
   twilio.ts     signature checks, TwiML, sending texts
   store.ts      Firestore (and in-memory for tests)
   index.ts      Firebase wiring
-functions/test/ 43 tests
+functions/test/ 49 tests
 firestore.rules  no direct client access; only the server reads and writes
 ```
 

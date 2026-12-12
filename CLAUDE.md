@@ -16,11 +16,11 @@ Missed calls to local service businesses get an instant text; an AI assistant ga
 - STOP/START handled; opted-out numbers are never texted; missed-call text has a 30-minute cooldown.
 - All webhooks verify the Twilio signature against `PUBLIC_BASE_URL`.
 - Firestore rules deny all client access; only the server touches data.
-- Owner texts: commands must be exact (any case/punctuation). Short command-looking texts are never relayed to a customer ("Not sent. Did you mean…?"); `SEND <text>` forces a relay. Carrier words (STOP/START/HELP…) from the owner are never relayed. Owner state (paused, blockedDates, replyTo) lives in `businesses/{id}/owner/state`, apart from settings.
+- Owner texts: commands must be exact (any case/punctuation). Short command-looking texts are never relayed to a customer ("Not sent. Did you mean…?"); `SEND <text>` forces a relay (SEND is stripped only if all-caps or followed by something command-like, so "Send me a photo" is relayed whole). Carrier words (STOP/START/HELP…) from the owner are never relayed. Owner state (paused, blockedDates, replyTo) lives in `businesses/{id}/owner/state`, apart from settings.
 - Never commit secrets. Secrets live in Firebase (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `OPENAI_API_KEY`).
 
 ## Status (Dec 11, 2026)
-- Core engine + webhooks + owner text commands (PAUSE/RESUME/BLOCK/UNBLOCK/STATUS/SEND, reply relay) done; 47 tests passing; builds for deploy.
+- Core engine + webhooks + owner text commands (PAUSE/RESUME/BLOCK/UNBLOCK/STATUS/SEND, reply relay) done; 49 tests passing; builds for deploy.
 - Known limitation: owner replies go to whoever the latest alert was about; two close alerts can misroute. Possible fix: let the owner start a reply with the customer's name.
 - Website merged (`site/`), not yet deployed. Name "BookBack" is a placeholder; no domain yet; legal pages say "contact us through the form" until a business email exists.
 - Not done: Twilio account/number, A2P 10DLC registration (start early, takes days–weeks), Firebase project (Blaze), OpenAI key, deploy, first pilot business.

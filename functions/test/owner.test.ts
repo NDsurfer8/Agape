@@ -257,3 +257,22 @@ test("SEND passes a command-looking text to the customer as written", async () =
   assert.equal(s.sent.at(-1)!.body, "Paused for now, back Monday");
   assert.equal(s.store.ownerStates.get(s.b.id)?.paused, undefined);
 });
+
+test("an ordinary message that starts with 'Send' reaches the customer whole", async () => {
+  const s = setup();
+  await book(s, MARIA, "Maria");
+  assert.match(await owner(s, "Send me a photo of the pump please"), /^Sent to Maria/);
+  assert.equal(s.sent.at(-1)!.body, "Send me a photo of the pump please");
+  assert.match(await owner(s, "SEND hi there"), /^Sent to Maria/);
+  assert.equal(s.sent.at(-1)!.body, "hi there");
+  assert.match(await owner(s, "Send pause please"), /^Sent to Maria/);
+  assert.equal(s.sent.at(-1)!.body, "pause please");
+});
+
+test("a bare '?' shows the status and isn't sent to the customer", async () => {
+  const s = setup();
+  await book(s, MARIA, "Maria");
+  const before = s.sent.length;
+  assert.match(await owner(s, "?"), /The assistant is on/);
+  assert.equal(s.sent.length, before);
+});

@@ -6,6 +6,7 @@
  *   UNBLOCK Fri           undo a block
  *   STATUS                what's on, what's blocked, and these commands
  *   SEND <text>           send to the customer even if the text looks like a command
+ *                         ("Send me a photo" is an ordinary message and is sent whole)
  *   anything else         sent to the customer from the latest alert
  *
  * Short texts that look like a command but aren't one exactly ("Paused", "pause please", "STOP")
@@ -133,6 +134,20 @@ const NEAR_COMMANDS: Record<string, string> = {
 /** Up to this many words, a text starting with a command word is treated as a (mistyped) command. */
 const SHORT_TEXT_WORDS = 3;
 
+/** The lower-cased first word without trailing punctuation, and what follows it. */
+function words(text: string) {
+  const [first = "", ...rest] = text.split(/\s+/);
+  const word = first.toLowerCase().replace(/[.!?,:;]+$/, "");
+  const arg = rest.join(" ").replace(/^[.!?,:;\s]+|[.!?]+$/g, "");
+  return { first, rest, word, arg };
+}
+
+/** Would this text be taken as a command, or held back as a near-miss, instead of being sent? */
+function commandLike(text: string): boolean {
+  const { word, arg } = words(text);
+  return text === "?" || word in NEAR_COMMANDS || (!arg && CARRIER_WORDS.has(word));
+}
+
 function suggestion(b: Business, cmd: string): string {
   const who = b.replyTo ? " to the customer" : "";
   const example = cmd === "BLOCK" || cmd === "UNBLOCK" ? `${cmd} <day>, ${DAY_EXAMPLES}` : cmd;
@@ -143,12 +158,14 @@ function suggestion(b: Business, cmd: string): string {
 export async function onOwnerSms(b: Business, body: string, media: number, d: HandlerDeps): Promise<string> {
   const text = body.trim();
   const today = localParts(d.now(), b.timezone).date;
-  const [first = "", ...rest] = text.split(/\s+/);
-  const word = first.toLowerCase().replace(/[.!?,:;]+$/, "");
-  const arg = rest.join(" ").replace(/^[.!?,:;\s]+|[.!?]+$/g, "");
+  const { first, rest, word, arg } = words(text);
 
-  // SEND <text>: the owner wants this to reach the customer exactly as written.
-  if (word === "send" && rest.length) return relay(b, text.slice(first.length).trim(), media, d);
+  // SEND <text>: the owner wants this to reach the customer exactly as written. Only an all-caps
+  // SEND, or one in front of something command-like, is dropped: "Send me a photo" is sent whole.
+  if (word === "send" && rest.length) {
+    const inner = text.slice(first.length).trim();
+    if (first === "SEND" || commandLike(inner)) return relay(b, inner, media, d);
+  }
 
   // STOP, START and the like: Twilio handles these for the owner's own number. Never pass them on.
   if (!arg && CARRIER_WORDS.has(word)) {
@@ -164,7 +181,7 @@ export async function onOwnerSms(b: Business, body: string, media: number, d: Ha
     await d.store.updateOwnerState(b.id, { paused: false });
     return "Back on. I'll text missed callers and book jobs again.";
   }
-  if (!arg && (word === "status" || word === "commands" || word === "?")) return status(b, today);
+  if (!arg && (word === "status" || word === "commands" || text === "?")) return status(b, today);
 
   if (word === "block" || word === "unblock") {
     const date = parseDay(arg, today);
