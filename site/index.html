@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BookBack: missed calls, booked by text</title>
-<meta name="description" content="BookBack texts every caller you miss within seconds, quotes your prices, and books them into your open times. Built for pool, pressure washing, detailing and home service pros.">
-<meta property="og:title" content="BookBack: missed calls, booked by text">
-<meta property="og:description" content="BookBack texts every caller you miss within seconds, quotes your prices, and books them into your open times. Built for pool, pressure washing, detailing and home service pros.">
+<title>BookBack: missed calls booked by text, plus the follow-ups you never get to</title>
+<meta name="description" content="BookBack texts every caller you miss within seconds, quotes your prices and books them into your open times. Then it handles the follow-ups you never get to: reminders, reviews and quote follow-ups. Done for you, for pool, pressure washing, detailing and home service pros.">
+<meta property="og:title" content="BookBack: missed calls booked by text, plus the follow-ups you never get to">
+<meta property="og:description" content="BookBack texts every caller you miss within seconds, quotes your prices and books them into your open times. Then it handles the follow-ups you never get to: reminders, reviews and quote follow-ups. Done for you, for pool, pressure washing, detailing and home service pros.">
 <meta name="theme-color" content="#15171c">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,18 +70,43 @@ section.block { padding: clamp(56px, 8vw, 96px) 0; }
 .t b { display: block; }
 .t span { color: var(--ink-2); font-size: .95rem; }
 
-.price { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: stretch; }
-@media (max-width: 860px) { .price { grid-template-columns: 1fr; } }
-.plan { background: var(--night); color: #fff; border-radius: var(--r-lg); padding: 34px; }
-.plan .amt { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 3.6rem; line-height: 1; margin-top: 10px; }
-.plan .amt small { font-size: 1.1rem; font-weight: 600; color: #c9ced8; }
-.plan ul { list-style: none; padding: 0; margin: 22px 0 26px; display: grid; gap: 10px; color: #e3e6eb; }
+.autos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.auto { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+.auto.sig { grid-column: span 2; background: var(--night); color: #fff; border-color: var(--night); }
+.auto .ico { width: 40px; height: 40px; border-radius: 12px; background: var(--orange-tint); color: var(--orange-deep); display: grid; place-items: center; }
+.auto.sig .ico { background: #2a1a14; color: var(--orange); }
+.auto h3 { font-size: 1.2rem; margin-top: 8px; }
+.auto p { color: var(--ink-2); }
+.auto.sig p { color: #d5d9e0; }
+.auto .in { margin-top: auto; padding-top: 6px; font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.auto.sig .in { color: var(--orange); }
+@media (max-width: 860px) { .autos { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .autos { grid-template-columns: 1fr; } .auto.sig { grid-column: auto; } }
+
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+@media (max-width: 960px) { .plans { grid-template-columns: 1fr; max-width: 560px; } }
+.plan { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 30px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.plan.pop { background: var(--night); color: #fff; border-color: var(--night); }
+.plan .badge { position: absolute; top: -13px; left: 30px; background: var(--orange); color: #fff; font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; }
+.plan h3 { font-size: 1.45rem; }
+.plan .for { color: var(--ink-2); margin-top: 6px; }
+.plan.pop .for { color: #c9ced8; }
+.plan .amt { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 3rem; line-height: 1; margin-top: 18px; }
+.plan .amt small { font-size: 1.05rem; font-weight: 600; color: var(--muted); }
+.plan.pop .amt small { color: #c9ced8; }
+.plan .setup { color: var(--muted); font-weight: 600; font-size: .95rem; margin-top: 8px; }
+.plan.pop .setup { color: #c9ced8; }
+.plan ul { list-style: none; padding: 0; margin: 20px 0 26px; display: grid; gap: 10px; color: var(--ink-2); }
+.plan.pop ul { color: #e3e6eb; }
 .plan li { display: flex; gap: 10px; }
-.plan li svg { color: var(--orange); flex: none; margin-top: 3px; }
-.math { background: var(--orange-tint); border-radius: var(--r-lg); padding: 30px; display: flex; flex-direction: column; justify-content: center; }
-.math h3 { font-size: 1.5rem; }
-.math p { color: var(--ink-2); margin-top: 10px; }
-.math .big { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 2.2rem; color: var(--orange-deep); margin-top: 14px; }
+.plan li svg { color: var(--green); flex: none; margin-top: 3px; }
+.plan.pop li svg { color: var(--orange); }
+.plan .btn { margin-top: auto; }
+.plan:not(.pop) .btn { border-color: var(--ink); color: var(--ink); background: transparent; }
+.plan:not(.pop) .btn:hover { background: var(--ink); color: #fff; }
+.pilot { margin-top: 22px; background: var(--orange-tint); border-radius: var(--r-md); padding: 18px 22px; display: flex; gap: 12px 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.pilot b { font-family: "Bricolage Grotesque", sans-serif; font-size: 1.25rem; color: var(--orange-deep); }
+.pilot span { color: var(--ink-2); }
 
 .form-wrap { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(24px, 4vw, 40px); box-shadow: var(--shadow); max-width: 760px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -111,10 +136,11 @@ textarea { min-height: 96px; resize: vertical; }
   <div class="wrap nav-inner">
     <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6a2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/><path d="M15 3h6v6M21 3l-6 6"/></svg></span>BookBack</a>
     <nav class="nav-links" aria-label="Main">
+      <a href="/#automations">What it does</a>
       <a href="/#how">How it works</a>
       <a href="/#pricing">Pricing</a>
       <a href="/#faq">FAQ</a>
-      <a class="btn btn-primary" href="/#trial">Free trial</a>
+      <a class="btn btn-primary" href="/#trial">Free pilot</a>
     </nav>
   </div>
 </header>
@@ -125,10 +151,10 @@ textarea { min-height: 96px; resize: vertical; }
     <div>
       <span class="eyebrow">For pool, detailing &amp; home service pros</span>
       <h1>Missed a call? <em>It's already booked.</em></h1>
-      <p class="lede">BookBack texts every caller you miss within seconds, quotes your prices and books them into your open times. You just get a text that says <b>"New booking."</b></p>
+      <p class="lede">BookBack texts every caller you miss within seconds, quotes your prices and books them into your open times. Then it handles the follow-ups you never get to: reminders, review requests and nudges to people who got a price. We set it all up for you.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="#trial">Start a free 30-day trial</a>
-        <a class="btn btn-ghost" href="#how">See how it works</a>
+        <a class="btn btn-primary" href="#trial">Get a free 30-day pilot</a>
+        <a class="btn btn-ghost" href="#automations">See what it does</a>
       </div>
       <p class="small-print"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>No app to learn</span><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Keep your number</span><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Cancel anytime</span></p>
     </div>
@@ -174,6 +200,23 @@ textarea { min-height: 96px; resize: vertical; }
   </div>
 </section>
 
+<section class="block" id="automations" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">What it does</span>
+      <h2>Your front desk, plus the follow-ups you never get to.</h2>
+      <p>Five simple automations, all by text. Prices and times always come from your own settings.</p>
+    </div>
+    <div class="autos">
+      <div class="auto sig"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></div><h3>Missed-call front desk</h3><p>Texts every missed caller in seconds, quotes your prices, books an open time and texts you the details.</p><span class="in">Every package</span></div>
+      <div class="auto"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></div><h3>Reminders</h3><p>A day-before text (reply 1 to confirm, 2 to change) and a morning list of your jobs.</p><span class="in">Growth and up</span></div>
+      <div class="auto"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></div><h3>Review requests</h3><p>After each job, a friendly text asking happy customers for a Google review.</p><span class="in">Growth and up</span></div>
+      <div class="auto"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4l2.5 1.5"/></svg></div><h3>Quote follow-ups</h3><p>A short check-in for people who got a price but didn't book yet.</p><span class="in">Growth and up</span></div>
+      <div class="auto"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Monthly report</h3><p>One plain text each month: calls rescued, jobs booked, reviews asked for.</p><span class="in">Growth and up</span></div>
+    </div>
+  </div>
+</section>
+
 <section class="block" id="how" style="padding-top:0">
   <div class="wrap">
     <div class="head">
@@ -210,37 +253,61 @@ textarea { min-height: 96px; resize: vertical; }
     <div class="head">
       <span class="eyebrow">Pricing</span>
       <h2>One rescued job pays for it.</h2>
+      <p>Pick the package that fits. Every one starts with the missed-call front desk, and you can change packages anytime.</p>
     </div>
-    <div class="price">
+    <div class="plans">
       <div class="plan">
-        <span class="eyebrow" style="color:var(--orange)">Founding pilot</span>
+        <h3>Front Desk</h3>
+        <p class="for">Never lose a job to voicemail.</p>
         <div class="amt">$99<small> / month</small></div>
-        <p style="color:#c9ced8;margin-top:6px">after a free 30-day trial · no card needed to start</p>
+        <p class="setup">$299 setup, free during pilots</p>
         <ul>
           <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Every missed call texted back in seconds</li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Quotes, open times and booking by text</li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Booking alerts to your phone, photos included</li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Set up for you, changes any time you ask</li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Cancel anytime</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Quotes your prices, offers your open times, books</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>A text to you with every booking, photos included</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Run it by text: PAUSE, BLOCK a day, reply to customers</li>
         </ul>
-        <a class="btn btn-primary" href="#trial">Start my free trial</a>
+        <a class="btn" href="#trial">Start with Front Desk</a>
       </div>
-      <div class="math">
-        <h3>Do the math</h3>
-        <p>If you miss just a few calls a week and one of them would have been a job, that's one job a month you're losing to someone else.</p>
-        <div class="big">1 job &gt; $99</div>
-        <p>Keep one customer a month and BookBack has paid for itself.</p>
+      <div class="plan pop">
+        <span class="badge">Most popular</span>
+        <h3>Growth</h3>
+        <p class="for">Fill the calendar and keep it full.</p>
+        <div class="amt">$299<small> / month</small></div>
+        <p class="setup">$500 setup</p>
+        <ul>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><b>Everything in Front Desk</b></li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Day-before reminders (1 to confirm, 2 to change) and a morning job list</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Review requests after each job</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Follow-ups to people who got a price but didn't book</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Monthly &ldquo;calls rescued&rdquo; report</li>
+        </ul>
+        <a class="btn btn-primary" href="#trial">Start with Growth</a>
+      </div>
+      <div class="plan">
+        <h3>Done-for-you</h3>
+        <p class="for">We run it. You do the jobs.</p>
+        <div class="amt">$499<small> / month</small></div>
+        <p class="setup">$1,000 setup</p>
+        <ul>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><b>Everything in Growth</b></li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>We set it up and keep it tuned</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Add-ons as you need them: payment links after jobs, seasonal win-back texts, Google Business Profile upkeep</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>A monthly check-in call</li>
+        </ul>
+        <a class="btn" href="#trial">Talk to us</a>
       </div>
     </div>
+    <div class="pilot"><b>First businesses get a free 30-day pilot.</b><span>No card needed to start. Cancel anytime.</span></div>
   </div>
 </section>
 
 <section class="block" id="trial" style="padding-top:0">
   <div class="wrap">
     <div class="head">
-      <span class="eyebrow">Free 30-day trial</span>
+      <span class="eyebrow">Free 30-day pilot</span>
       <h2>Try it on your own calls.</h2>
-      <p>Tell us a little about your business. We'll text or call within one business day to set you up. No card needed.</p>
+      <p>Tell us a little about your business. We'll text or call within one business day to set you up. No card needed, and not sure which package? We'll help you pick.</p>
     </div>
     <div class="form-wrap">
       <form name="trial" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company_website">
@@ -266,10 +333,15 @@ textarea { min-height: 96px; resize: vertical; }
               <option>Not sure</option><option>1–5</option><option>6–15</option><option>16–30</option><option>More than 30</option>
             </select></div>
         </div>
+        <div class="field"><label for="package">Which package interests you? <span style="font-weight:500;color:var(--muted)">(optional)</span></label>
+          <select id="package" name="package">
+            <option value="">Not sure yet</option>
+            <option>Front Desk ($99/mo)</option><option>Growth ($299/mo)</option><option>Done-for-you ($499/mo)</option>
+          </select></div>
         <div class="field"><label for="notes">Anything else? <span style="font-weight:500;color:var(--muted)">(optional)</span></label><textarea id="notes" name="notes" placeholder="e.g. we're a 2-person crew in Honolulu, mostly weekly pool service"></textarea></div>
         <label class="check"><input type="checkbox" name="sms_consent" value="yes">
           <span>Text me about my trial. By checking this box, you agree to receive texts from BookBack about your trial and setup. Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of signing up. See our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms</a>.</span></label>
-        <div style="margin-top:22px"><button class="btn btn-primary" type="submit">Start my free trial</button></div>
+        <div style="margin-top:22px"><button class="btn btn-primary" type="submit">Start my free pilot</button></div>
       </form>
     </div>
   </div>
@@ -278,11 +350,15 @@ textarea { min-height: 96px; resize: vertical; }
 <section class="block faq" id="faq" style="padding-top:0">
   <div class="wrap">
     <div class="head"><span class="eyebrow">Questions</span><h2>Good questions.</h2></div>
+    <details><summary>Do I need new software?</summary><p>No. Everything happens by text: customers text with your business, and you get bookings, alerts and reports as texts on your own phone. No app, no login, no new habits.</p></details>
     <details><summary>Do I need a new phone number?</summary><p>No. You can keep your number and turn on "forward when unanswered" with your carrier, so only the calls you miss reach BookBack. Or we can give you a new local number that rings your phone first.</p></details>
+    <details><summary>What if a customer wants to talk to me?</summary><p>It tells them you'll be in touch and texts you straight away. You can reply to that text and it goes to the customer, or just call them. Once you've stepped in, the assistant stays out of that conversation.</p></details>
+    <details><summary>Can I turn things off?</summary><p>Yes. Text PAUSE to stop everything and RESUME to turn it back on, or BLOCK a day you're off. Any single automation, like review requests or quote follow-ups, can be switched off. Just tell us.</p></details>
+    <details><summary>How long does setup take?</summary><p>Usually a day or two. You tell us your services, prices, hours and how long jobs take, and we set it up and test it with you. The texting registration with carriers can add a few days at the start, and we handle that too.</p></details>
+    <details><summary>Will it make up prices?</summary><p>Never. Prices and open times come from your own settings, and every reply is checked before it's sent. For jobs that need a look first, mark them "quote on site" and it books the visit without a price.</p></details>
     <details><summary>Will customers know it's automated?</summary><p>The texts come from your business name and sound friendly and natural. If a customer wants a person, it tells them you'll be in touch and alerts you straight away.</p></details>
-    <details><summary>What if it gets something wrong?</summary><p>It only quotes from your price list and only offers your open times, so it can't invent a price or double-book you. If it isn't sure, it hands the conversation to you. You get every booking by text and can call the customer anytime.</p></details>
-    <details><summary>What about jobs that need a site visit to price?</summary><p>Mark those services "quote on site." BookBack books the visit without giving a price and tells the customer you'll confirm on the day.</p></details>
-    <details><summary>What do my customers see if they don't want texts?</summary><p>Every first text includes "Reply STOP to opt out." Anyone who opts out is never texted again.</p></details>
+    <details><summary>What do my customers see if they don't want texts?</summary><p>Every first text includes "Reply STOP to opt out." Anyone who opts out is never texted again, including reminders and follow-ups.</p></details>
+    <details><summary>Can I change packages?</summary><p>Yes, up or down, anytime. Every package starts with the missed-call front desk.</p></details>
     <details><summary>Which areas do you cover?</summary><p>We're starting with home service businesses in the United States.</p></details>
   </div>
 </section>
@@ -291,8 +367,8 @@ textarea { min-height: 96px; resize: vertical; }
   <div class="wrap">
     <div class="final">
       <h2>Stop losing jobs to voicemail.</h2>
-      <p>Try BookBack free for 30 days. We'll set it up for you.</p>
-      <a class="btn btn-primary" href="#trial">Start my free trial</a>
+      <p>Your front desk and follow-ups, done for you. First businesses try it free for 30 days.</p>
+      <a class="btn btn-primary" href="#trial">Start my free pilot</a>
     </div>
   </div>
 </section>
@@ -305,7 +381,7 @@ textarea { min-height: 96px; resize: vertical; }
       <nav aria-label="Footer">
         <a href="/#how">How it works</a>
         <a href="/#pricing">Pricing</a>
-        <a href="/#trial">Free trial</a>
+        <a href="/#trial">Free pilot</a>
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
       </nav>

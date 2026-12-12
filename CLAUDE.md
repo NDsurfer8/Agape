@@ -27,5 +27,5 @@ Missed calls to local service businesses get an instant text; an AI assistant ga
 
 ## Next to build
 1. Reminders (scheduled function): day-before customer reminder (1 = confirm, 2 = reschedule), morning job summary to owner.
-2. Sales kit: outreach messages, demo video script.
+2. ~~Sales kit: outreach messages, demo video script.~~ Done (`docs/sales-kit.md`).
 3. Later (~10 paying businesses): owner web dashboard, Stripe billing, self-serve signup, Google Calendar sync.
