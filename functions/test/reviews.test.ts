@@ -144,5 +144,6 @@ test("at most one review request per phone every 90 days", async () => {
 test("runs as part of the hourly jobs", async () => {
   const { sent, d } = setup();
   await runHourly({ ...d, now: () => hnl("2026-12-15T14:00:00") });
-  assert.equal(sent.length, 1);
+  // Other jobs (e.g. the owner's morning list) may also send; exactly one review request goes out.
+  assert.equal(sent.filter((m) => m.body.includes("quick review")).length, 1);
 });

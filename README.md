@@ -63,6 +63,7 @@ The latest alert decides who a reply goes to, so if two alerts arrive close toge
 
 Switched on per business under `automations` in the settings (missing means off); an hourly scheduled run does the work in the business's own time zone. Customer texts never go out while the business is paused, or to anyone who opted out.
 
+- **Reminders** (`reminders`): from 5 PM, each customer booked for tomorrow gets one text: "Reply 1 to confirm or 2 to change the time." 1 marks the booking confirmed; 2 tells the owner, whose next text goes to that customer. From 6 AM the owner gets one text listing today's jobs.
 - **Review requests** (`reviews`, needs `reviewLink`): 2 to 26 hours after a job ends, the customer gets one text with the review link, only between 9 AM and 7 PM local time (an evening job is asked the next morning). Never for cancelled or rescheduling bookings or opted-out customers, and at most once per customer every 90 days.
 - **Quote follow-ups** (`followUps`): a customer who got a price or times but went quiet gets one nudge 20–48 hours later, between 9 AM and 6 PM local time. Their reply gets fresh open times.
 - **Monthly report** (`monthlyReport`): on the 1st, after 9 AM, the owner gets one text about last month: how many missed callers got a text, how many replied and booked, the estimated value of the work booked, and how many were handed to them.

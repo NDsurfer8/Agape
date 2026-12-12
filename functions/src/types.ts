@@ -36,6 +36,8 @@ export interface OwnerState {
   replyTo?: string;
   /** "YYYY-MM" of the last month the monthly report covered, so it goes out once. */
   lastReportMonth?: string;
+  /** "YYYY-MM-DD" (business time) the owner's morning job list was last sent (automation: reminders). */
+  lastMorningListDate?: string;
 }
 
 export interface Business extends OwnerState {

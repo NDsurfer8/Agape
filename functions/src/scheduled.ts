@@ -8,6 +8,7 @@
  * To add a job: create src/jobs/<name>.ts exporting a Job, and add it to JOBS below.
  */
 import type { HandlerDeps } from "./handlers.ts";
+import { remindersJob } from "./jobs/reminders.ts";
 import type { Business } from "./types.ts";
 import { monthlyReportJob } from "./jobs/report.ts";
 import { followUpsJob } from "./jobs/followups.ts";
@@ -19,7 +20,7 @@ export type Job = {
   run(b: Business, now: number, d: HandlerDeps): Promise<void>;
 };
 
-export const JOBS: Job[] = [reviewsJob, followUpsJob, monthlyReportJob];
+export const JOBS: Job[] = [remindersJob, reviewsJob, followUpsJob, monthlyReportJob];
 
 /** Runs every job for every active business. One failure doesn't stop the others. */
 export async function runHourly(d: HandlerDeps, jobs: Job[] = JOBS): Promise<void> {
