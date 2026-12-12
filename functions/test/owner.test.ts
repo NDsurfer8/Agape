@@ -212,3 +212,48 @@ test("re-saving the business settings doesn't undo the owner's PAUSE or BLOCK", 
   assert.equal(loaded.paused, true);
   assert.deepEqual(loaded.blockedDates, ["2026-12-18"]);
 });
+
+test("short texts that look like commands are never sent to a customer: the owner is asked instead", async () => {
+  const s = setup();
+  await book(s, MARIA, "Maria");
+  const before = s.sent.length;
+  for (const t of ["Paused", "pause please", "pls pause", "resume now", "blocked fri", "unblocked", "help me", "stop texting"]) {
+    const reply = await owner(s, t);
+    if (t === "pls pause") {
+      // Doesn't start with a command word: it's a normal message to the customer.
+      assert.match(reply, /^Sent to Maria/, t);
+      continue;
+    }
+    assert.match(reply, /^Not sent\. Did you mean (PAUSE|RESUME|STATUS|BLOCK|UNBLOCK)/, t);
+    assert.match(reply, /start it with SEND/, t);
+  }
+  assert.equal(s.sent.slice(before).filter((x) => x.to === MARIA).length, 1, "only 'pls pause' reached Maria");
+  assert.equal(s.store.ownerStates.get(s.b.id)?.paused, undefined, "nothing was paused by a near-miss");
+});
+
+test("commands work with punctuation and any capitals", async () => {
+  const s = setup();
+  assert.match(await owner(s, "Status?"), /The assistant is on/);
+  assert.match(await owner(s, "pause."), /^Paused/);
+  assert.match(await owner(s, "Resume!"), /^Back on/);
+  assert.match(await owner(s, "BLOCK fri."), /^Blocked Fri Dec 18/);
+});
+
+test("STOP, START, HELP and other carrier words from the owner are never passed to a customer", async () => {
+  const s = setup();
+  await book(s, MARIA, "Maria");
+  const before = s.sent.length;
+  for (const t of ["STOP", "stop.", "Cancel", "END", "quit", "START", "unstop", "HELP", "info"]) {
+    assert.equal(await owner(s, t), "", t);
+  }
+  assert.equal(s.sent.length, before);
+});
+
+test("SEND passes a command-looking text to the customer as written", async () => {
+  const s = setup();
+  await book(s, MARIA, "Maria");
+  assert.match(await owner(s, "SEND Paused for now, back Monday"), /^Sent to Maria/);
+  assert.equal(s.sent.at(-1)!.to, MARIA);
+  assert.equal(s.sent.at(-1)!.body, "Paused for now, back Monday");
+  assert.equal(s.store.ownerStates.get(s.b.id)?.paused, undefined);
+});

@@ -5,7 +5,11 @@
  *   BLOCK Fri             no new bookings that day (also: today, tomorrow, 12/18, Dec 18)
  *   UNBLOCK Fri           undo a block
  *   STATUS                what's on, what's blocked, and these commands
+ *   SEND <text>           send to the customer even if the text looks like a command
  *   anything else         sent to the customer from the latest alert
+ *
+ * Short texts that look like a command but aren't one exactly ("Paused", "pause please", "STOP")
+ * are never sent to a customer: the owner is asked what they meant instead.
  *
  * The reply to the owner goes back as TwiML, like a customer reply.
  */
@@ -115,13 +119,42 @@ async function relay(b: Business, text: string, media: number, d: HandlerDeps): 
   return `Sent to ${who}${media ? " (text only; photos can't be passed on yet)" : ""}.`;
 }
 
+
+/** Carrier opt-out/opt-in words. Twilio acts on these itself, so they're never passed to a customer. */
+const CARRIER_WORDS = new Set(["stop", "stopall", "unsubscribe", "cancel", "end", "quit", "revoke", "optout", "start", "unstop", "help", "info"]);
+
+/** Words that start a command, or look like a mistyped one, and the command to suggest. */
+const NEAR_COMMANDS: Record<string, string> = {
+  pause: "PAUSE", paused: "PAUSE", pausing: "PAUSE",
+  resume: "RESUME", resumed: "RESUME", unpause: "RESUME", unpaused: "RESUME",
+  status: "STATUS", commands: "STATUS", command: "STATUS", help: "STATUS", menu: "STATUS", stop: "PAUSE",
+  block: "BLOCK", blocked: "BLOCK", unblock: "UNBLOCK", unblocked: "UNBLOCK",
+};
+/** Up to this many words, a text starting with a command word is treated as a (mistyped) command. */
+const SHORT_TEXT_WORDS = 3;
+
+function suggestion(b: Business, cmd: string): string {
+  const who = b.replyTo ? " to the customer" : "";
+  const example = cmd === "BLOCK" || cmd === "UNBLOCK" ? `${cmd} <day>, ${DAY_EXAMPLES}` : cmd;
+  return `Not sent. Did you mean ${example}? To send it${who} as written, start it with SEND.`;
+}
+
 /** Handles a text from the owner's phone. Returns the reply to the owner, or "" for none. */
 export async function onOwnerSms(b: Business, body: string, media: number, d: HandlerDeps): Promise<string> {
   const text = body.trim();
   const today = localParts(d.now(), b.timezone).date;
   const [first = "", ...rest] = text.split(/\s+/);
-  const word = first.toLowerCase().replace(/[.!]+$/, "");
-  const arg = rest.join(" ");
+  const word = first.toLowerCase().replace(/[.!?,:;]+$/, "");
+  const arg = rest.join(" ").replace(/^[.!?,:;\s]+|[.!?]+$/g, "");
+
+  // SEND <text>: the owner wants this to reach the customer exactly as written.
+  if (word === "send" && rest.length) return relay(b, text.slice(first.length).trim(), media, d);
+
+  // STOP, START and the like: Twilio handles these for the owner's own number. Never pass them on.
+  if (!arg && CARRIER_WORDS.has(word)) {
+    // Twilio sends its own confirmation. After STOP, the owner gets no alerts until they text START.
+    return "";
+  }
 
   if (!arg && word === "pause") {
     await d.store.updateOwnerState(b.id, { paused: true });
@@ -149,6 +182,10 @@ export async function onOwnerSms(b: Business, body: string, media: number, d: Ha
     const existing = n ? ` You already have ${n} booking${n === 1 ? "" : "s"} that day; ${n === 1 ? "it's" : "they're"} unchanged.` : "";
     return `Blocked ${dayLabel(date)}. No new bookings that day.${existing} Text UNBLOCK ${dayLabel(date).slice(4)} to undo.`;
   }
+
+  // Short texts that look like a command (but aren't one exactly) are never sent to a customer.
+  const suggest = NEAR_COMMANDS[word];
+  if (suggest && rest.length + 1 <= SHORT_TEXT_WORDS) return suggestion(b, suggest);
 
   return relay(b, text, media, d);
 }
