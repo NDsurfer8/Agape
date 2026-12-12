@@ -1,0 +1,58 @@
+{
+  "id": "aloha-pools",
+  "name": "Aloha Pool Care",
+  "ownerName": "Mike",
+  "ownerPhone": "+18085550100",
+  "twilioNumber": "+18085550199",
+  "callMode": "ring_owner",
+  "timezone": "Pacific/Honolulu",
+  "hours": {
+    "mon": [["08:00", "16:00"]],
+    "tue": [["08:00", "16:00"]],
+    "wed": [["08:00", "16:00"]],
+    "thu": [["08:00", "16:00"]],
+    "fri": [["08:00", "16:00"]],
+    "sat": [["09:00", "13:00"]]
+  },
+  "jobMinutes": 120,
+  "leadTimeMinutes": 180,
+  "daysAhead": 7,
+  "requireAddress": true,
+  "serviceArea": "Honolulu, Kailua and Kaneohe",
+  "faq": "We clean residential pools and hot tubs. Weekly service available. We bring all chemicals. Payment by card or Venmo after the job. We don't do pool repairs or resurfacing.",
+  "services": [
+    {
+      "id": "pool-clean",
+      "name": "Pool cleaning",
+      "keywords": ["pool", "clean", "green pool", "algae"],
+      "pricing": { "type": "flat", "low": 120, "high": 160 }
+    },
+    {
+      "id": "hot-tub",
+      "name": "Hot tub cleaning",
+      "keywords": ["hot tub", "spa", "jacuzzi"],
+      "pricing": { "type": "flat", "low": 90, "high": 120 },
+      "jobMinutes": 60
+    },
+    {
+      "id": "deck-wash",
+      "name": "Pool deck pressure washing",
+      "keywords": ["deck", "pressure wash", "power wash"],
+      "pricing": {
+        "type": "per_unit",
+        "unit": "sq ft",
+        "lowPerUnit": 0.25,
+        "highPerUnit": 0.35,
+        "minimum": 150,
+        "quantityQuestion": "About how big is the deck, in square feet? A rough guess is fine."
+      }
+    },
+    {
+      "id": "repair-visit",
+      "name": "Equipment check",
+      "keywords": ["pump", "filter", "heater", "broken"],
+      "pricing": { "type": "quote" }
+    }
+  ],
+  "active": true
+}
