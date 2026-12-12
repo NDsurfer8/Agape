@@ -66,6 +66,22 @@ export interface Business extends OwnerState {
   /** Optional custom first text after a missed call. */
   missedCallText?: string;
   active: boolean;
+  /** Google review link sent after jobs (automation: review requests). */
+  reviewLink?: string;
+  /** Which follow-up automations are on. Missing means off. */
+  automations?: Automations;
+}
+
+/** The scheduled automations, switched on per business. */
+export interface Automations {
+  /** Day-before customer reminder (1 = confirm, 2 = change) and the owner's morning job list. */
+  reminders?: boolean;
+  /** Review request a couple of hours after each job. */
+  reviews?: boolean;
+  /** One nudge the next day to leads who got a price but didn't book. */
+  followUps?: boolean;
+  /** Text to the owner on the 1st: calls answered, jobs booked, value. */
+  monthlyReport?: boolean;
 }
 
 export interface Slot {
@@ -110,7 +126,13 @@ export interface Booking {
   details?: string;
   photos: string[];
   createdAt: string;
+  /** Missing means "booked". */
+  status?: BookingStatus;
+  reminderSentAt?: string;
+  reviewRequestSentAt?: string;
 }
+
+export type BookingStatus = "booked" | "confirmed" | "reschedule_requested" | "cancelled";
 
 export interface Conversation {
   customerPhone: string;
@@ -124,4 +146,8 @@ export interface Conversation {
   updatedAt: string;
   /** When the missed-call text was last sent, to avoid repeats. */
   lastMissedCallTextAt?: string;
+  /** Set when a follow-up nudge was sent, so only one goes out. */
+  followUpSentAt?: string;
+  /** Start time (ISO) of the booking whose reminder this customer was just sent; their "1"/"2" reply refers to it. */
+  pendingReminderFor?: string;
 }

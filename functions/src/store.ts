@@ -20,6 +20,16 @@ export interface Store {
   saveBusiness(b: Business): Promise<void>;
   /** Changes only the fields given. */
   updateOwnerState(businessId: string, patch: OwnerState): Promise<void>;
+
+  // For the scheduled automations.
+  /** Every business with active: true, owner state merged in. */
+  activeBusinesses(): Promise<Business[]>;
+  /** Bookings whose start is in [fromIso, toIso). */
+  bookingsStarting(businessId: string, fromIso: string, toIso: string): Promise<Booking[]>;
+  /** Changes only the fields given on the booking keyed by its start time. */
+  updateBooking(businessId: string, start: string, patch: Partial<Booking>): Promise<void>;
+  /** Conversations last updated in [fromIso, toIso). */
+  conversationsUpdated(businessId: string, fromIso: string, toIso: string): Promise<Conversation[]>;
 }
 
 const ownerKeys = ["paused", "blockedDates", "replyTo"] as const satisfies ReadonlyArray<keyof OwnerState>;
@@ -60,6 +70,25 @@ export class MemoryStore implements Store {
   }
   async updateOwnerState(bid: string, patch: OwnerState) {
     this.ownerStates.set(bid, { ...this.ownerStates.get(bid), ...patch });
+  }
+  async activeBusinesses() {
+    return [...this.businesses.values()].filter((b) => b.active).map((b) => ({ ...b, ...this.ownerStates.get(b.id) }));
+  }
+  async bookingsStarting(bid: string, fromIso: string, toIso: string) {
+    return [...this.bookings.values()]
+      .filter((b) => b.businessId === bid && b.start >= fromIso && b.start < toIso)
+      .sort((a, b) => a.start.localeCompare(b.start))
+      .map((b) => structuredClone(b));
+  }
+  async updateBooking(bid: string, start: string, patch: Partial<Booking>) {
+    const key = `${bid}/${start}`;
+    const cur = this.bookings.get(key);
+    if (cur) this.bookings.set(key, { ...cur, ...patch });
+  }
+  async conversationsUpdated(bid: string, fromIso: string, toIso: string) {
+    return [...this.conversations.entries()]
+      .filter(([k, c]) => k.startsWith(`${bid}/`) && c.updatedAt >= fromIso && c.updatedAt < toIso)
+      .map(([, c]) => structuredClone(c));
   }
 }
 
@@ -112,5 +141,31 @@ export class FirestoreStore implements Store {
 
   async updateOwnerState(bid: string, patch: OwnerState): Promise<void> {
     await this.db.collection("businesses").doc(bid).collection("owner").doc("state").set(patch, { merge: true });
+  }
+
+  async activeBusinesses(): Promise<Business[]> {
+    const snap = await this.db.collection("businesses").where("active", "==", true).get();
+    return Promise.all(
+      snap.docs.map(async (d) => {
+        const state = await d.ref.collection("owner").doc("state").get();
+        return { ...(d.data() as Business), ...((state.data() as OwnerState | undefined) ?? {}) };
+      }),
+    );
+  }
+
+  async bookingsStarting(bid: string, fromIso: string, toIso: string): Promise<Booking[]> {
+    const snap = await this.db.collection("businesses").doc(bid).collection("bookings")
+      .where("start", ">=", fromIso).where("start", "<", toIso).orderBy("start").get();
+    return snap.docs.map((d) => d.data() as Booking);
+  }
+
+  async updateBooking(bid: string, start: string, patch: Partial<Booking>): Promise<void> {
+    await this.db.collection("businesses").doc(bid).collection("bookings").doc(start).set(patch, { merge: true });
+  }
+
+  async conversationsUpdated(bid: string, fromIso: string, toIso: string): Promise<Conversation[]> {
+    const snap = await this.db.collection("businesses").doc(bid).collection("conversations")
+      .where("updatedAt", ">=", fromIso).where("updatedAt", "<", toIso).get();
+    return snap.docs.map((d) => d.data() as Conversation);
   }
 }

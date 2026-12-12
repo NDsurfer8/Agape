@@ -1,5 +1,6 @@
 /** Firebase entry point: three HTTPS functions that Twilio calls. */
 import { onRequest, type Request } from "firebase-functions/v2/https";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 import { defineSecret, defineString } from "firebase-functions/params";
 import * as logger from "firebase-functions/logger";
 import { initializeApp } from "firebase-admin/app";
@@ -7,6 +8,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import type { Response } from "express";
 import { onSms, onVoice, onVoiceStatus, type HandlerDeps, type HandlerResult } from "./handlers.ts";
 import { OpenAiLlm } from "./llm.ts";
+import { runHourly } from "./scheduled.ts";
 import { FirestoreStore } from "./store.ts";
 import { TwilioSms, validTwilioRequest } from "./twilio.ts";
 
@@ -65,3 +67,8 @@ function twilioHandler(path: string, handle: (params: Record<string, string>, d:
 export const voice = twilioHandler("voice", onVoice);
 export const voiceStatus = twilioHandler("voiceStatus", onVoiceStatus);
 export const sms = twilioHandler("sms", onSms);
+
+/** Reminders, review requests, follow-ups and reports. Each job checks the business's local time itself. */
+export const hourly = onSchedule({ schedule: "every 60 minutes", secrets, timeoutSeconds: 300, maxInstances: 1 }, async () => {
+  await runHourly(getDeps());
+});
