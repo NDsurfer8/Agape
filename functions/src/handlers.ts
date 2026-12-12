@@ -2,11 +2,12 @@
  * The three webhooks, as plain functions (no Firebase types) so they can be tested directly.
  *   POST /voice        a call comes in to the business's Twilio number
  *   POST /voiceStatus  the owner's phone was rung; did they answer?
- *   POST /sms          a customer texts the business's Twilio number
+ *   POST /sms          a customer (or the owner, see owner.ts) texts the business's Twilio number
  */
 import { randomUUID } from "node:crypto";
 import { handleInbound, missedCallText, newConversation } from "./engine.ts";
 import type { Llm } from "./llm.ts";
+import { onOwnerSms } from "./owner.ts";
 import type { Store } from "./store.ts";
 import { twiml, type SmsSender } from "./twilio.ts";
 import type { Business } from "./types.ts";
@@ -30,8 +31,11 @@ const xml = (body: string): HandlerResult => ({ status: 200, body });
 const RING_SECONDS = 18;
 /** Don't send the missed-call text again if one went out this recently. */
 const MISSED_TEXT_COOLDOWN_MS = 30 * 60000;
+const missedCallSay = (b: Business) =>
+  b.paused ? `Sorry we missed your call. Please try again a little later.` : `Sorry we missed you. We've just sent you a text so we can help right away.`;
 
 async function sendMissedCallText(b: Business, caller: string, d: HandlerDeps): Promise<void> {
+  if (b.paused) return;
   const now = d.now();
   const existing = await d.store.conversation(b.id, caller);
   if (existing?.status === "opted_out") return;
@@ -56,7 +60,7 @@ export async function onVoice(params: Record<string, string>, d: HandlerDeps): P
   }
   // missed_only: the owner's line already forwarded this unanswered call here.
   if (!hidden) await sendMissedCallText(b, caller, d);
-  return xml(twiml.sayAndHangUp(`Sorry we missed you. We've just sent you a text so we can help right away.`));
+  return xml(twiml.sayAndHangUp(missedCallSay(b)));
 }
 
 export async function onVoiceStatus(params: Record<string, string>, d: HandlerDeps): Promise<HandlerResult> {
@@ -66,7 +70,7 @@ export async function onVoiceStatus(params: Record<string, string>, d: HandlerDe
   if (params.DialCallStatus === "completed" || params.DialCallStatus === "answered") return xml(twiml.empty());
   const hidden = !caller || /anonymous|restricted|unknown/i.test(caller);
   if (!hidden) await sendMissedCallText(b, caller, d);
-  return xml(twiml.sayAndHangUp(`Sorry we missed you. We've just sent you a text so we can help right away.`));
+  return xml(twiml.sayAndHangUp(missedCallSay(b)));
 }
 
 export async function onSms(params: Record<string, string>, d: HandlerDeps): Promise<HandlerResult> {
@@ -74,11 +78,15 @@ export async function onSms(params: Record<string, string>, d: HandlerDeps): Pro
   const from = params.From ?? "";
   if (!b || !b.active || !from) return xml(twiml.empty());
 
-  // Texts from the owner's own phone aren't customer enquiries.
-  if (from === b.ownerPhone) return xml(twiml.empty());
+  const n = Math.min(Number(params.NumMedia ?? 0) || 0, 5);
+
+  // Texts from the owner's own phone are commands or replies to customers, never enquiries.
+  if (from === b.ownerPhone) {
+    const reply = await onOwnerSms(b, params.Body ?? "", n, d);
+    return xml(reply ? twiml.message(reply) : twiml.empty());
+  }
 
   const media: string[] = [];
-  const n = Math.min(Number(params.NumMedia ?? 0) || 0, 5);
   for (let i = 0; i < n; i++) {
     const url = params[`MediaUrl${i}`];
     if (url) media.push(url);
@@ -94,12 +102,17 @@ export async function onSms(params: Record<string, string>, d: HandlerDeps): Pro
   });
   await d.store.saveConversation(b.id, result.conversation);
 
+  // Every alert is about this customer, so the owner can text back by replying to it.
+  const who = result.conversation.lead.name ?? from;
+  let alerted = false;
   for (const alert of result.ownerAlerts) {
     try {
-      await d.sms.send(b.twilioNumber, b.ownerPhone, alert);
+      await d.sms.send(b.twilioNumber, b.ownerPhone, `${alert}\n(Reply here to text ${who})`);
+      alerted = true;
     } catch (e) {
       d.log?.("owner alert failed", { business: b.id, error: String(e) });
     }
   }
+  if (alerted && b.replyTo !== from) await d.store.updateOwnerState(b.id, { replyTo: from });
   return xml(result.reply ? twiml.message(result.reply) : twiml.empty());
 }

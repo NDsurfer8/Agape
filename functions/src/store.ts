@@ -4,8 +4,9 @@
  *   numbers/{twilioNumber}                           { businessId } lookup for incoming calls and texts
  *   businesses/{id}/conversations/{customerPhone}    one thread per customer
  *   businesses/{id}/bookings/{startIso}              keyed by start time, so a time can only be booked once
+ *   businesses/{id}/owner/state                      set by the owner's text commands (PAUSE, BLOCK...)
  */
-import type { Booking, Business, Conversation } from "./types.ts";
+import type { Booking, Business, Conversation, OwnerState } from "./types.ts";
 import type { Busy } from "./slots.ts";
 
 export interface Store {
@@ -15,15 +16,28 @@ export interface Store {
   busy(businessId: string, fromIso: string): Promise<Busy[]>;
   /** Saves the booking unless its start time is already taken. */
   book(booking: Booking): Promise<boolean>;
+  /** Saves the settings only; the owner's state is left as it is. */
   saveBusiness(b: Business): Promise<void>;
+  /** Changes only the fields given. */
+  updateOwnerState(businessId: string, patch: OwnerState): Promise<void>;
+}
+
+const ownerKeys = ["paused", "blockedDates", "replyTo"] as const satisfies ReadonlyArray<keyof OwnerState>;
+
+function settingsOnly(b: Business): Business {
+  const out = { ...b };
+  for (const k of ownerKeys) delete out[k];
+  return out;
 }
 
 export class MemoryStore implements Store {
   businesses = new Map<string, Business>();
   conversations = new Map<string, Conversation>();
   bookings = new Map<string, Booking>();
+  ownerStates = new Map<string, OwnerState>();
   async businessByNumber(n: string) {
-    return [...this.businesses.values()].find((b) => b.twilioNumber === n) ?? null;
+    const b = [...this.businesses.values()].find((x) => x.twilioNumber === n);
+    return b ? { ...b, ...this.ownerStates.get(b.id) } : null;
   }
   async conversation(bid: string, phone: string) {
     return structuredClone(this.conversations.get(`${bid}/${phone}`) ?? null);
@@ -42,7 +56,10 @@ export class MemoryStore implements Store {
     return true;
   }
   async saveBusiness(b: Business) {
-    this.businesses.set(b.id, b);
+    this.businesses.set(b.id, settingsOnly(b));
+  }
+  async updateOwnerState(bid: string, patch: OwnerState) {
+    this.ownerStates.set(bid, { ...this.ownerStates.get(bid), ...patch });
   }
 }
 
@@ -54,8 +71,10 @@ export class FirestoreStore implements Store {
     const link = await this.db.collection("numbers").doc(n).get();
     const id = link.get("businessId") as string | undefined;
     if (!id) return null;
-    const snap = await this.db.collection("businesses").doc(id).get();
-    return snap.exists ? (snap.data() as Business) : null;
+    const ref = this.db.collection("businesses").doc(id);
+    const [snap, state] = await Promise.all([ref.get(), ref.collection("owner").doc("state").get()]);
+    if (!snap.exists) return null;
+    return { ...(snap.data() as Business), ...((state.data() as OwnerState | undefined) ?? {}) };
   }
 
   async conversation(bid: string, phone: string): Promise<Conversation | null> {
@@ -86,8 +105,12 @@ export class FirestoreStore implements Store {
 
   async saveBusiness(b: Business): Promise<void> {
     const batch = this.db.batch();
-    batch.set(this.db.collection("businesses").doc(b.id), b);
+    batch.set(this.db.collection("businesses").doc(b.id), settingsOnly(b));
     batch.set(this.db.collection("numbers").doc(b.twilioNumber), { businessId: b.id });
     await batch.commit();
+  }
+
+  async updateOwnerState(bid: string, patch: OwnerState): Promise<void> {
+    await this.db.collection("businesses").doc(bid).collection("owner").doc("state").set(patch, { merge: true });
   }
 }

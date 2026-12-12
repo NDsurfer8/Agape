@@ -19,9 +19,11 @@ export function openSlots(business: Business, opts: SlotOptions): Slot[] {
   const earliest = opts.now + business.leadTimeMinutes * 60000;
   const busy = opts.bookings.map((b) => [Date.parse(b.start), Date.parse(b.end)] as const);
   const today = localParts(opts.now, business.timezone).date;
+  const blocked = new Set(business.blockedDates ?? []);
   const out: Slot[] = [];
   for (let d = 0; d <= business.daysAhead; d++) {
     const date = addDays(today, d);
+    if (blocked.has(date)) continue;
     const windows = business.hours[weekdayOf(date)] ?? [];
     for (const [open, close] of windows) {
       for (let m = minutesOf(open); m + job <= minutesOf(close); m += job) {

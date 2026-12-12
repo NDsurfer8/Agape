@@ -89,6 +89,13 @@ export function slotLabel(ms: number, timeZone: string): string {
   return s.replace(/^(\w{3}),/, "$1").replace(/ /g, " ");
 }
 
+/** e.g. "Fri Dec 18" for "2026-12-18". */
+export function dayLabel(date: string): string {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  const s = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" }).format(Date.UTC(y, m - 1, d, 12));
+  return s.replace(/^(\w{3}),/, "$1");
+}
+
 export function minutesOf(time: string): number {
   const [h, m] = time.split(":").map(Number) as [number, number];
   return h * 60 + m;

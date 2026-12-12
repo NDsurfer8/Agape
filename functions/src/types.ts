@@ -23,7 +23,20 @@ export interface Service {
   jobMinutes?: number;
 }
 
-export interface Business {
+/**
+ * Changed by the owner's text commands (PAUSE, BLOCK...). Stored apart from the settings,
+ * so re-running add-business doesn't undo them.
+ */
+export interface OwnerState {
+  /** The assistant doesn't text or book; customer texts are forwarded to the owner. */
+  paused?: boolean;
+  /** "YYYY-MM-DD" days, in the business's time zone, with no new bookings. */
+  blockedDates?: string[];
+  /** The customer the owner's next plain text goes to: whoever the latest alert was about. */
+  replyTo?: string;
+}
+
+export interface Business extends OwnerState {
   id: string;
   name: string;
   /** How the bot refers to the owner, e.g. "Mike". */
@@ -73,7 +86,8 @@ export interface Lead {
 }
 
 export interface Message {
-  role: "customer" | "assistant" | "system";
+  /** "owner": a text the owner sent the customer by replying to an alert. */
+  role: "customer" | "assistant" | "owner" | "system";
   text: string;
   at: string;
   media?: string[];

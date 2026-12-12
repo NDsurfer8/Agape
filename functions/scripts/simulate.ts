@@ -7,6 +7,7 @@
  *   npm run simulate -- --script "pool is green" "12 Main St" "I'm Maria" "2"
  *
  * Commands while chatting:  /call  (a missed call)   /photo  (attach a photo)   /reset   /quit
+ *                           /owner <text>  (text as the owner: PAUSE, RESUME, BLOCK Fri, STATUS, or a reply to the customer)
  */
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
@@ -64,6 +65,12 @@ async function say(line: string): Promise<boolean> {
     await onVoiceStatus({ To: business.twilioNumber, From: CUSTOMER, DialCallStatus: "no-answer" }, d);
     return true;
   }
+  if (t.startsWith("/owner")) {
+    const r = await onSms({ To: business.twilioNumber, From: business.ownerPhone, Body: t.replace("/owner", "").trim() }, d);
+    const m = r.body.match(/<Message>([\s\S]*)<\/Message>/);
+    if (m) console.log(yellow(`  📲 To ${business.ownerName}: ${unxml(m[1]!)}`));
+    return true;
+  }
   const photo = t.startsWith("/photo");
   const body = photo ? t.replace("/photo", "").trim() : t;
   const params: Record<string, string> = { To: business.twilioNumber, From: CUSTOMER, Body: body };
@@ -75,7 +82,7 @@ async function say(line: string): Promise<boolean> {
 }
 
 console.log(`\n${business.name} · AI front desk simulator ${dim(useAi ? "(using OpenAI)" : "(offline rules; set OPENAI_API_KEY for the real AI)")}`);
-console.log(dim("Type as the customer. /call = missed call, /photo <text> = send a photo, /reset, /quit\n"));
+console.log(dim("Type as the customer. /call = missed call, /photo <text> = send a photo, /owner <text> = text as the owner, /reset, /quit\n"));
 
 if (script) {
   await say("/call");

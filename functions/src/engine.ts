@@ -8,6 +8,7 @@ import type { Llm, Step } from "./llm.ts";
 import type { Booking, Business, Conversation, Lead, Slot } from "./types.ts";
 import { estimate, needsQuantity } from "./pricing.ts";
 import { openSlots, pickOptions, type Busy } from "./slots.ts";
+import { localParts } from "./time.ts";
 
 export interface EngineDeps {
   llm: Llm;
@@ -159,6 +160,12 @@ export async function handleInbound(
   convo.messages.push({ role: "customer", text: body, at, ...(media.length ? { media } : {}) });
   if (media.length) convo.lead.photos.push(...media.slice(0, 5));
 
+  // The owner texted PAUSE: no replies or bookings, just pass the message on.
+  if (business.paused) {
+    alerts.push(`Message from ${who} (assistant paused): "${body.slice(0, 300)}"${media.length ? ` + ${media.length} photo(s)` : ""}`);
+    return { reply: null, conversation: convo, ownerAlerts: alerts };
+  }
+
   const say = (reply: string): InboundResult => {
     convo.messages.push({ role: "assistant", text: reply, at });
     return { reply, conversation: convo, ownerAlerts: alerts };
@@ -227,7 +234,9 @@ export async function handleInbound(
         ...(convo.lead.address ? { address: convo.lead.address } : {}),
         ...(convo.lead.details ? { details: convo.lead.details } : {}),
       };
-      const stillFree = Date.parse(slot.start) > now && (await deps.book(booking));
+      // The owner may have blocked the day since these times were offered.
+      const dayBlocked = business.blockedDates?.includes(localParts(Date.parse(slot.start), business.timezone).date) ?? false;
+      const stillFree = !dayBlocked && Date.parse(slot.start) > now && (await deps.book(booking));
       if (stillFree) {
         convo.status = "booked";
         convo.bookingId = booking.id;

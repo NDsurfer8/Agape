@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import type { Business, Booking } from "../src/types.ts";
 import type { Extraction, Llm, ReplyInput } from "../src/llm.ts";
 import type { EngineDeps } from "../src/engine.ts";
+import type { HandlerDeps } from "../src/handlers.ts";
+import { RuleLlm } from "../src/llm.ts";
+import { MemoryStore } from "../src/store.ts";
 
 export function poolBusiness(overrides: Partial<Business> = {}): Business {
   const b = JSON.parse(readFileSync(new URL("../../examples/pool-business.json", import.meta.url), "utf8")) as Business;
@@ -31,6 +34,23 @@ export class ScriptedLlm implements Llm {
 
 /** Tuesday 15 Dec 2026, 07:00 in Honolulu (17:00 UTC). */
 export const TUESDAY_7AM_HNL = Date.parse("2026-12-15T17:00:00Z");
+
+/** Webhook deps over an in-memory store, with every text sent recorded in `sent`. */
+export function handlerSetup(overrides: Partial<Business> = {}) {
+  const store = new MemoryStore();
+  const b = poolBusiness(overrides);
+  store.businesses.set(b.id, b);
+  const sent: Array<{ from: string; to: string; body: string }> = [];
+  let now = TUESDAY_7AM_HNL;
+  const d: HandlerDeps = {
+    store,
+    sms: { send: async (from, to, body) => void sent.push({ from, to, body }) },
+    llm: new RuleLlm(),
+    now: () => now,
+    baseUrl: "https://example.test",
+  };
+  return { store, b, sent, d, advance: (ms: number) => (now += ms) };
+}
 
 export function memoryDeps(llm: Llm, now = TUESDAY_7AM_HNL) {
   const bookings: Booking[] = [];

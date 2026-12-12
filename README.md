@@ -36,10 +36,27 @@ cd functions
 npm install
 npm run simulate                    # chat as a customer, offline rules
 OPENAI_API_KEY=sk-... npm run simulate   # same, with the real AI
-npm test                            # 30 tests
+npm test                            # 43 tests
 ```
 
-In the simulator: `/call` = missed call, `/photo text` = send a photo, `/reset`, `/quit`.
+In the simulator: `/call` = missed call, `/photo text` = send a photo, `/owner text` = text as the owner (e.g. `/owner BLOCK Fri`), `/reset`, `/quit`.
+
+## Owner commands (by text)
+
+The owner texts the business's Twilio number from their own phone (`ownerPhone`):
+
+| Text | What happens |
+|---|---|
+| `PAUSE` | The assistant stops: no missed-call texts, no replies, no bookings. Customer texts are forwarded to the owner. STOP still works. |
+| `RESUME` | Back on. |
+| `BLOCK Fri` | No new bookings that day. Also `today`, `tomorrow`, `12/18`, `Dec 18`. Existing bookings that day are kept, and the owner is told how many there are. |
+| `UNBLOCK Fri` | Undo a block. |
+| `STATUS` | Paused or on, blocked days, and this list. |
+| anything else | Sent to the customer from the **latest alert** (booking, handover or forwarded message). Each alert ends with "(Reply here to text Maria)" and the owner gets "Sent to Maria." back. |
+
+Commands must be the whole text (`PAUSE`, not "pause the weekly service…", which is sent to the customer). A `BLOCK` whose day can't be read is answered, never sent to a customer. Once the owner has texted a customer, the assistant stays out of that conversation. Only text is passed on, not photos.
+
+The latest alert decides who a reply goes to, so if two alerts arrive close together, check the name in "Sent to …". These settings live in `businesses/{id}/owner/state`, so re-running `add-business` doesn't undo them.
 
 ## What you need to go live
 
@@ -103,16 +120,17 @@ functions/src/
   slots.ts      open times from hours and bookings
   time.ts       time-zone maths (daylight saving included)
   handlers.ts   the 3 webhooks: /voice, /voiceStatus, /sms
+  owner.ts      owner text commands (PAUSE, BLOCK...) and replies to customers
   twilio.ts     signature checks, TwiML, sending texts
   store.ts      Firestore (and in-memory for tests)
   index.ts      Firebase wiring
-functions/test/ 30 tests
+functions/test/ 43 tests
 firestore.rules  no direct client access; only the server reads and writes
 ```
 
 ## Next steps (in order of value)
 
-1. **Owner dashboard**: see conversations, step in, block off time, edit prices
+1. **Owner dashboard**: see conversations, edit prices (stepping in and blocking days already work by text)
 2. **Google Calendar sync**, so personal appointments block times too
 3. **Stripe billing** (e.g. $99–$199/month per business) and self-serve sign-up
 4. **Reminders**: day-before text to the customer, with reschedule

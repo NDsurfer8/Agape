@@ -1,28 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { onSms, onVoice, onVoiceStatus, type HandlerDeps } from "../src/handlers.ts";
-import { RuleLlm } from "../src/llm.ts";
-import { MemoryStore } from "../src/store.ts";
+import { onSms, onVoice, onVoiceStatus } from "../src/handlers.ts";
 import { twilioSignature, validTwilioRequest, twiml } from "../src/twilio.ts";
-import { poolBusiness, TUESDAY_7AM_HNL } from "./helpers.ts";
+import { handlerSetup as setup } from "./helpers.ts";
 
 const CALLER = "+18085557777";
-
-function setup(overrides = {}) {
-  const store = new MemoryStore();
-  const b = poolBusiness(overrides);
-  store.businesses.set(b.id, b);
-  const sent: Array<{ from: string; to: string; body: string }> = [];
-  let now = TUESDAY_7AM_HNL;
-  const d: HandlerDeps = {
-    store,
-    sms: { send: async (from, to, body) => void sent.push({ from, to, body }) },
-    llm: new RuleLlm(),
-    now: () => now,
-    baseUrl: "https://example.test",
-  };
-  return { store, b, sent, d, advance: (ms: number) => (now += ms) };
-}
 
 const sms = (to: string, body: string, extra: Record<string, string> = {}) => ({ To: to, From: CALLER, Body: body, ...extra });
 
@@ -109,9 +91,10 @@ test("missed call to booking by text: replies go back as TwiML and the owner get
   assert.equal(Date.parse(booking.end) - Date.parse(booking.start), 60 * 60000);
 });
 
-test("texts from the owner's own phone, or to an unknown number, are ignored", async () => {
-  const { b, d, sent } = setup();
-  assert.equal((await onSms({ To: b.twilioNumber, From: b.ownerPhone, Body: "test" }, d)).body, twiml.empty());
+test("texts from the owner's own phone are never treated as an enquiry; texts to an unknown number are ignored", async () => {
+  const { b, d, sent, store } = setup();
+  assert.doesNotMatch((await onSms({ To: b.twilioNumber, From: b.ownerPhone, Body: "test" }, d)).body, /What do you need/);
+  assert.equal(await store.conversation(b.id, b.ownerPhone), null);
   assert.equal((await onSms({ To: "+19999999999", From: CALLER, Body: "hi" }, d)).body, twiml.empty());
   assert.equal(sent.length, 0);
 });
