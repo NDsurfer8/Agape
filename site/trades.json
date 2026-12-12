@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "note": "Starter settings per trade for the sign-up page. Prices are suggestions the owner edits; nothing here is sent to customers until the owner confirms it.",
+  "trades": [
+    {
+      "id": "pool",
+      "label": "Pool service",
+      "jobMinutes": 90,
+      "faqHint": "e.g. We clean residential pools and hot tubs. Weekly service available. We bring all chemicals. Card or Venmo after the job. No repairs or resurfacing.",
+      "services": [
+        { "id": "pool-clean", "name": "Pool cleaning", "keywords": ["pool", "clean", "green pool", "algae"], "pricing": { "type": "flat", "low": 120, "high": 160 } },
+        { "id": "weekly-service", "name": "Weekly pool service", "keywords": ["weekly", "regular", "every week", "maintenance"], "pricing": { "type": "flat", "low": 35, "high": 50 }, "jobMinutes": 45 },
+        { "id": "hot-tub", "name": "Hot tub cleaning", "keywords": ["hot tub", "spa", "jacuzzi"], "pricing": { "type": "flat", "low": 90, "high": 120 }, "jobMinutes": 60 },
+        { "id": "equipment-check", "name": "Equipment check", "keywords": ["pump", "filter", "heater", "broken", "leak"], "pricing": { "type": "quote" } }
+      ]
+    },
+    {
+      "id": "detailing",
+      "label": "Mobile auto detailing",
+      "jobMinutes": 180,
+      "faqHint": "e.g. We come to you (home or work). We need access to water and power, or we bring our own. Card, cash or Venmo. Pet hair and heavy stains may cost extra.",
+      "services": [
+        { "id": "full-detail-car", "name": "Full detail (car)", "keywords": ["full detail", "sedan", "car", "coupe", "inside and out"], "pricing": { "type": "flat", "low": 180, "high": 250 } },
+        { "id": "full-detail-suv", "name": "Full detail (SUV or truck)", "keywords": ["suv", "truck", "van", "minivan", "full size"], "pricing": { "type": "flat", "low": 220, "high": 300 }, "jobMinutes": 210 },
+        { "id": "interior", "name": "Interior detail", "keywords": ["interior", "inside", "seats", "carpet", "vacuum", "shampoo"], "pricing": { "type": "flat", "low": 120, "high": 180 }, "jobMinutes": 120 },
+        { "id": "exterior", "name": "Exterior wash and wax", "keywords": ["exterior", "outside", "wash", "wax", "hand wash"], "pricing": { "type": "flat", "low": 80, "high": 130 }, "jobMinutes": 90 },
+        { "id": "ceramic", "name": "Ceramic coating", "keywords": ["ceramic", "coating", "paint correction", "polish"], "pricing": { "type": "quote" } }
+      ]
+    },
+    {
+      "id": "pressure-washing",
+      "label": "Pressure washing",
+      "jobMinutes": 180,
+      "faqHint": "e.g. Residential and small commercial. We bring our own water tank if needed. Soft wash for roofs and siding. Card or check after the job.",
+      "services": [
+        { "id": "driveway", "name": "Driveway cleaning", "keywords": ["driveway", "concrete", "sidewalk", "walkway"], "pricing": { "type": "per_unit", "unit": "sq ft", "lowPerUnit": 0.15, "highPerUnit": 0.25, "minimum": 150, "quantityQuestion": "About how big is the driveway, in square feet? A rough guess is fine (a 2-car driveway is about 600)." }, "jobMinutes": 120 },
+        { "id": "house-wash", "name": "House wash", "keywords": ["house", "siding", "home", "walls", "exterior"], "pricing": { "type": "per_unit", "unit": "sq ft of home", "lowPerUnit": 0.15, "highPerUnit": 0.25, "minimum": 250, "quantityQuestion": "About how many square feet is the home? A rough guess is fine." } },
+        { "id": "deck-patio", "name": "Deck or patio cleaning", "keywords": ["deck", "patio", "lanai", "pavers"], "pricing": { "type": "per_unit", "unit": "sq ft", "lowPerUnit": 0.25, "highPerUnit": 0.4, "minimum": 150, "quantityQuestion": "About how big is the deck or patio, in square feet? A rough guess is fine." }, "jobMinutes": 120 },
+        { "id": "roof", "name": "Roof soft wash", "keywords": ["roof", "shingles", "moss", "black streaks"], "pricing": { "type": "quote" } }
+      ]
+    },
+    {
+      "id": "junk-removal",
+      "label": "Junk removal",
+      "jobMinutes": 90,
+      "faqHint": "e.g. We haul furniture, appliances, yard waste and garage cleanouts. Price includes loading and disposal. No hazardous waste, paint or chemicals.",
+      "services": [
+        { "id": "load", "name": "Junk pickup (by truckload)", "keywords": ["junk", "haul", "cleanout", "garage", "trash", "stuff", "load"], "pricing": { "type": "per_unit", "unit": "truckload", "lowPerUnit": 450, "highPerUnit": 600, "minimum": 125, "quantityQuestion": "About how much is there: a quarter, half, or a full truckload? A rough guess is fine." } },
+        { "id": "single-item", "name": "Single item pickup", "keywords": ["one item", "single", "couch", "mattress", "sofa", "chair", "tv"], "pricing": { "type": "flat", "low": 95, "high": 150 }, "jobMinutes": 45 },
+        { "id": "appliance", "name": "Appliance removal", "keywords": ["fridge", "refrigerator", "washer", "dryer", "appliance", "stove"], "pricing": { "type": "flat", "low": 100, "high": 175 }, "jobMinutes": 60 },
+        { "id": "big-job", "name": "Estate or large cleanout", "keywords": ["estate", "whole house", "hoarder", "large", "demolition", "shed", "hot tub removal"], "pricing": { "type": "quote" } }
+      ]
+    }
+  ]
+}

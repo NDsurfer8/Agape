@@ -12,7 +12,8 @@
     "test": "node --import tsx --test test/*.test.ts",
     "simulate": "tsx scripts/simulate.ts",
     "add-business": "tsx scripts/add-business.ts",
-    "deploy": "firebase deploy --only functions,firestore:rules"
+    "deploy": "firebase deploy --only functions,firestore:rules",
+    "activate": "tsx scripts/activate.ts"
   },
   "dependencies": {
     "firebase-admin": "^14.6.0",

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up your business: BookBack</title>
+<meta name="description" content="Pick your trade, check your prices and hours, and we'll set up your BookBack front desk.">
+<meta property="og:title" content="Set up your business: BookBack">
+<meta property="og:description" content="Pick your trade, check your prices and hours, and we'll set up your BookBack front desk.">
+<meta name="theme-color" content="#15171c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<style>
+.setup { max-width: 820px; margin: 0 auto; padding: clamp(36px, 6vw, 64px) 24px 64px; }
+.setup h1 { font-size: clamp(2.3rem, 5.4vw, 3.4rem); margin-top: 12px; }
+.setup .intro { font-size: 1.12rem; color: var(--ink-2); margin-top: 14px; max-width: 36em; }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(22px, 4vw, 34px); box-shadow: var(--shadow); margin-top: 22px; }
+.step-head { display: flex; gap: 14px; align-items: baseline; margin-bottom: 18px; }
+.step-num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: .9rem; transform: translateY(-3px); }
+.step h2 { font-size: 1.45rem; }
+.step-head p { color: var(--muted); font-size: .95rem; margin-top: 4px; }
+label { display: block; font-weight: 700; font-size: .95rem; margin-bottom: 6px; }
+.opt { font-weight: 500; color: var(--muted); }
+input, select, textarea { width: 100%; font: inherit; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); }
+input:focus, select:focus, textarea:focus { border-color: var(--ink-2); }
+textarea { min-height: 96px; resize: vertical; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field { margin-top: 16px; }
+.hint { font-size: .88rem; color: var(--muted); margin-top: 6px; }
+.hp { position: absolute; left: -9999px; }
+
+.choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.choice { position: relative; }
+.choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.choice span { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 16px; border: 1.5px solid var(--line); border-radius: var(--r-md); cursor: pointer; font-weight: 700; background: #fff; transition: border-color .15s, background .15s; }
+.choice small { font-weight: 500; color: var(--muted); font-size: .86rem; line-height: 1.4; }
+.choice input:checked + span { border-color: var(--orange); background: var(--orange-tint); box-shadow: 0 0 0 1px var(--orange) inset; }
+.choice input:focus-visible + span { outline: 3px solid var(--orange); outline-offset: 3px; }
+.choices.wide { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+.svc { border: 1.5px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; margin-top: 12px; background: #fff; }
+.svc.off { opacity: .55; }
+.svc-top { display: flex; gap: 12px; align-items: center; }
+.svc-top input[type=checkbox] { width: 20px; height: 20px; flex: none; }
+.svc-top .name { font-weight: 700; }
+.svc-price { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding-left: 32px; color: var(--ink-2); font-weight: 600; }
+.svc-price input { width: 96px; padding: 9px 10px; }
+.svc-price .range, .svc-price .unit { display: flex; align-items: center; gap: 8px; }
+.svc-price [hidden] { display: none; }
+.svc-price select { width: auto; padding: 9px 10px; }
+.money { position: relative; display: inline-block; }
+.money::before { content: "$"; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 600; }
+.money input { padding-left: 22px; }
+.svc .remove { margin-left: auto; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+.add { margin-top: 14px; background: none; border: 1.5px dashed var(--line); border-radius: var(--r-md); padding: 12px 16px; width: 100%; font: inherit; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+.add:hover { border-color: var(--ink-2); }
+
+.hours { display: grid; gap: 8px; }
+.day { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 10px; }
+.day label.check { display: flex; gap: 8px; align-items: center; margin: 0; font-weight: 700; }
+.day label.check input { width: 18px; height: 18px; }
+.day .times { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 600; }
+.day .times input { padding: 9px 10px; max-width: 150px; }
+.day.closed .times { opacity: .4; }
+
+.consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; font-size: .9rem; color: var(--ink-2); margin-top: 18px; }
+.consent input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+.consent a { color: var(--orange-deep); }
+.errors { display: none; margin-top: 18px; padding: 14px 18px; border-radius: var(--r-md); background: #fff1ee; border: 1.5px solid #f3b4a3; color: #8a2b12; font-weight: 600; }
+.errors.show { display: block; }
+.errors ul { margin: 6px 0 0; padding-left: 20px; }
+.submit-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 26px; }
+.submit-row p { color: var(--muted); font-size: .92rem; }
+
+@media (max-width: 640px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .day { grid-template-columns: 1fr; gap: 4px; }
+  .day .times input { max-width: none; }
+  .svc-price { display: grid; padding-left: 0; }
+  .svc-price select { width: 100%; }
+  .svc-price .money { flex: 1; }
+  .svc-price .money input { width: 100%; }
+  .svc-price .unit .money { flex: 0 1 120px; }
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6a2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/><path d="M15 3h6v6M21 3l-6 6"/></svg></span>BookBack</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="/#automations">What it does</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main class="setup">
+  <span class="eyebrow">Set up · about 10 minutes</span>
+  <h1>Set up your front desk.</h1>
+  <p class="intro">Pick your trade and we'll fill in common services and prices. Change anything to match how you really charge. The assistant only ever quotes what you put here.</p>
+  <noscript><p class="errors show">This page needs JavaScript to fill in your services. You can also <a href="/#trial">send us a quick message</a> and we'll set it up with you.</p></noscript>
+
+  <form name="setup" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company_website" novalidate>
+    <input type="hidden" name="form-name" value="setup">
+    <p class="hp"><label>Leave this empty <input name="company_website" tabindex="-1" autocomplete="off"></label></p>
+    <!-- Plain copies of the key answers, so submissions are easy to read in Netlify. -->
+    <input type="hidden" name="business">
+    <input type="hidden" name="phone">
+    <input type="hidden" name="trade">
+    <input type="hidden" name="package">
+    <textarea name="settings" hidden></textarea>
+
+    <section class="step" aria-labelledby="s1">
+      <div class="step-head"><span class="step-num">1</span><div><h2 id="s1">What do you do?</h2></div></div>
+      <div class="choices" id="trades" role="radiogroup" aria-labelledby="s1"></div>
+    </section>
+
+    <section class="step" aria-labelledby="s2">
+      <div class="step-head"><span class="step-num">2</span><div><h2 id="s2">Your business</h2></div></div>
+      <div class="grid2">
+        <div><label for="biz">Business name</label><input id="biz" autocomplete="organization" required></div>
+        <div><label for="owner">Your name</label><input id="owner" autocomplete="name" required></div>
+      </div>
+      <div class="grid2 field">
+        <div><label for="cell">Your mobile number</label><input id="cell" name="mobile" type="tel" autocomplete="tel" required><p class="hint">Bookings and alerts are texted here.</p></div>
+        <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      </div>
+      <div class="grid2 field">
+        <div><label for="area">Area you serve <span class="opt">(optional)</span></label><input id="area" placeholder="e.g. Honolulu, Kailua and Kaneohe"></div>
+        <div><label for="tz">Time zone</label>
+          <select id="tz">
+            <option value="Pacific/Honolulu">Hawaii</option>
+            <option value="America/Anchorage">Alaska</option>
+            <option value="America/Los_Angeles">Pacific</option>
+            <option value="America/Phoenix">Arizona</option>
+            <option value="America/Denver">Mountain</option>
+            <option value="America/Chicago">Central</option>
+            <option value="America/New_York">Eastern</option>
+          </select></div>
+      </div>
+    </section>
+
+    <section class="step" aria-labelledby="s3">
+      <div class="step-head"><span class="step-num">3</span><div><h2 id="s3">Services and prices</h2><p>Customers get these ranges by text. Untick anything you don't do. "Quote on site" books a visit with no price.</p></div></div>
+      <div id="services"><p class="hint">Pick your trade above to see suggested services.</p></div>
+      <button type="button" class="add" id="add-service">+ Add a service</button>
+      <div class="field" style="max-width:320px"><label for="joblen">A typical job takes</label>
+        <select id="joblen">
+          <option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option>
+          <option value="180">3 hours</option><option value="240">4 hours</option><option value="360">6 hours</option><option value="480">All day</option>
+        </select>
+        <p class="hint">Used to find open times between your jobs.</p></div>
+    </section>
+
+    <section class="step" aria-labelledby="s4">
+      <div class="step-head"><span class="step-num">4</span><div><h2 id="s4">When can jobs be booked?</h2><p>Only these times are offered. You can block a day off any time by texting BLOCK.</p></div></div>
+      <div class="hours" id="hours"></div>
+    </section>
+
+    <section class="step" aria-labelledby="s5">
+      <div class="step-head"><span class="step-num">5</span><div><h2 id="s5">How should calls reach it?</h2></div></div>
+      <div class="choices wide" role="radiogroup" aria-labelledby="s5">
+        <label class="choice"><input type="radio" name="callmode" value="missed_only" checked><span>Keep my number<small>You forward unanswered calls to a number we give you. Only missed calls get a text.</small></span></label>
+        <label class="choice"><input type="radio" name="callmode" value="ring_owner"><span>Give me a new number<small>A new local number for your ads. It rings your phone first and texts back if you don't pick up.</small></span></label>
+      </div>
+    </section>
+
+    <section class="step" aria-labelledby="s6">
+      <div class="step-head"><span class="step-num">6</span><div><h2 id="s6">Your package</h2><p>Free for 30 days while we're in pilots. Change any time.</p></div></div>
+      <div class="choices wide" role="radiogroup" aria-labelledby="s6">
+        <label class="choice"><input type="radio" name="pkg" value="front-desk"><span>Front Desk · $99/mo<small>Missed calls texted back, quoted and booked.</small></span></label>
+        <label class="choice"><input type="radio" name="pkg" value="growth" checked><span>Growth · $299/mo<small>Plus reminders, review requests, quote follow-ups and a monthly report.</small></span></label>
+        <label class="choice"><input type="radio" name="pkg" value="done-for-you"><span>Done-for-you · $499/mo<small>Plus we tune it for you and add extras as you need them.</small></span></label>
+      </div>
+      <div class="field" id="review-field"><label for="review">Your Google review link <span class="opt">(optional)</span></label><input id="review" type="url" placeholder="https://g.page/r/…/review"><p class="hint">For review requests after each job. Find it in your Google Business Profile under "Ask for reviews". We can add it later.</p></div>
+      <div class="field"><label for="faq">Anything customers often ask? <span class="opt">(optional)</span></label><textarea id="faq"></textarea><p class="hint">The assistant uses this to answer questions. If something isn't here, it says you'll confirm.</p></div>
+    </section>
+
+    <label class="consent"><input type="checkbox" id="consent" name="sms_consent" value="yes" required>
+      <span>Text me about my setup, plus booking alerts and summaries for my business at the number above. Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help. See our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms</a>.</span></label>
+
+    <div class="errors" id="errors" role="alert"></div>
+    <div class="submit-row">
+      <button class="btn btn-primary" type="submit">Send my setup</button>
+      <p>We'll check everything, test it with you, and switch it on. Nothing goes to your customers before then.</p>
+    </div>
+  </form>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6a2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/><path d="M15 3h6v6M21 3l-6 6"/></svg></span>BookBack</a>
+      <nav aria-label="Footer">
+        <a href="/#how">How it works</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </nav>
+    </div>
+    <p class="foot-note">© 2026 BookBack. Text messages are sent on behalf of the businesses that use BookBack.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const el = (tag, props = {}, kids = []) => {
+    const n = Object.assign(document.createElement(tag), props);
+    for (const k of [].concat(kids)) n.append(k);
+    return n;
+  };
+  const DAYS = [["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"], ["fri", "Friday"], ["sat", "Saturday"], ["sun", "Sunday"]];
+  const DEFAULT_HOURS = { mon: ["08:00", "17:00"], tue: ["08:00", "17:00"], wed: ["08:00", "17:00"], thu: ["08:00", "17:00"], fri: ["08:00", "17:00"], sat: ["09:00", "13:00"] };
+  let trades = [];
+  let tradeId = "";
+  let customCount = 0;
+
+  // Hours
+  const hoursBox = $("#hours");
+  for (const [key, label] of DAYS) {
+    const def = DEFAULT_HOURS[key];
+    const open = el("input", { type: "time", value: def ? def[0] : "08:00", step: 900 });
+    const close = el("input", { type: "time", value: def ? def[1] : "17:00", step: 900 });
+    open.setAttribute("aria-label", `${label} opens`);
+    close.setAttribute("aria-label", `${label} closes`);
+    const box = el("input", { type: "checkbox", checked: Boolean(def) });
+    const row = el("div", { className: "day" + (def ? "" : " closed") }, [
+      el("label", { className: "check" }, [box, label]),
+      el("div", { className: "times" }, [open, "to", close]),
+    ]);
+    row.dataset.day = key;
+    box.addEventListener("change", () => row.classList.toggle("closed", !box.checked));
+    hoursBox.append(row);
+  }
+
+  // Services
+  const svcBox = $("#services");
+  function money(value, label) {
+    const i = el("input", { type: "number", min: "0", step: "any", inputMode: "decimal", value: value ?? "" });
+    i.setAttribute("aria-label", label);
+    return el("span", { className: "money" }, i);
+  }
+  function serviceRow(s, custom) {
+    const on = el("input", { type: "checkbox", checked: true });
+    const name = el("input", { value: s.name, required: true });
+    name.setAttribute("aria-label", "Service name");
+    const row = el("div", { className: "svc" });
+    row.service = s;
+    const top = el("div", { className: "svc-top" }, [on, name]);
+    if (custom) {
+      on.hidden = true;
+      const rm = el("button", { type: "button", className: "remove", textContent: "Remove" });
+      rm.addEventListener("click", () => row.remove());
+      top.append(rm);
+    }
+    on.setAttribute("aria-label", `Offer ${s.name}`);
+    on.addEventListener("change", () => row.classList.toggle("off", !on.checked));
+    const price = el("div", { className: "svc-price" });
+    const kind = el("select");
+    kind.setAttribute("aria-label", "How it's priced");
+    const kinds = s.pricing.type === "per_unit" ? [["per_unit", `Per ${s.pricing.unit}`], ["quote", "Quote on site"]] : [["flat", "Price range"], ["quote", "Quote on site"]];
+    for (const [v, t] of kinds) kind.append(el("option", { value: v, textContent: t }));
+    kind.value = s.pricing.type;
+    const p = s.pricing;
+    const low = money(p.type === "flat" ? p.low : p.type === "per_unit" ? p.lowPerUnit : "", "Lowest price");
+    const high = money(p.type === "flat" ? p.high : p.type === "per_unit" ? p.highPerUnit : "", "Highest price");
+    const min = money(p.type === "per_unit" ? p.minimum : "", "Minimum charge");
+    const range = el("span", { className: "range" }, [low, "to", high]);
+    const unit = el("span", { className: "unit" }, ["Minimum charge", min]);
+    const draw = () => {
+      range.hidden = kind.value === "quote";
+      unit.hidden = kind.value !== "per_unit";
+    };
+    kind.addEventListener("change", draw);
+    price.append(kind, range, unit);
+    draw();
+    row.append(top, price);
+    row.read = () => {
+      if (!on.checked) return null;
+      const val = (m) => Number($("input", m).value);
+      const out = { id: s.id, name: name.value.trim(), keywords: s.keywords || name.value.toLowerCase().split(/\s+/).filter((w) => w.length > 2) };
+      if (s.jobMinutes) out.jobMinutes = s.jobMinutes;
+      if (kind.value === "quote") out.pricing = { type: "quote" };
+      else if (kind.value === "flat") out.pricing = { type: "flat", low: val(low), high: val(high) };
+      else {
+        out.pricing = { type: "per_unit", unit: p.unit, lowPerUnit: val(low), highPerUnit: val(high), quantityQuestion: p.quantityQuestion };
+        if ($("input", min).value !== "") out.pricing.minimum = val(min);
+      }
+      return out;
+    };
+    return row;
+  }
+  function addCustom() {
+    customCount++;
+    const row = serviceRow({ id: `custom-${customCount}`, name: "", pricing: { type: "flat", low: "", high: "" } }, true);
+    svcBox.append(row);
+    $("input:not([type=checkbox])", row).focus();
+  }
+  $("#add-service").addEventListener("click", () => {
+    if (!svcBox.querySelector(".svc")) svcBox.textContent = "";
+    addCustom();
+  });
+
+  function pickTrade(id) {
+    tradeId = id;
+    const t = trades.find((x) => x.id === id);
+    svcBox.textContent = "";
+    if (t) {
+      for (const s of t.services) svcBox.append(serviceRow(structuredClone(s), false));
+      $("#faq").placeholder = t.faqHint;
+      const len = $("#joblen");
+      len.value = [...len.options].some((o) => o.value === String(t.jobMinutes)) ? String(t.jobMinutes) : "120";
+    } else {
+      $("#faq").placeholder = "e.g. what's included, how you take payment, what you don't do";
+      addCustom();
+    }
+  }
+
+  fetch("/trades.json")
+    .then((r) => r.json())
+    .then((data) => {
+      trades = data.trades;
+      const box = $("#trades");
+      const opts = [...trades.map((t) => [t.id, t.label, t.services.map((s) => s.name).slice(0, 3).join(", ")]), ["other", "Something else", "Add your own services"]];
+      for (const [id, label, sub] of opts) {
+        const r = el("input", { type: "radio", name: "tradepick", value: id });
+        r.addEventListener("change", () => pickTrade(id));
+        box.append(el("label", { className: "choice" }, [r, el("span", {}, [label, el("small", { textContent: sub })])]));
+      }
+      const want = new URLSearchParams(location.search).get("trade");
+      const pre = box.querySelector(`input[value="${CSS.escape(want || "")}"]`);
+      if (pre) { pre.checked = true; pickTrade(want); }
+    })
+    .catch(() => { svcBox.textContent = "Couldn't load the suggested services. Add yours with the button below."; });
+
+  // Submit
+  const form = $("form");
+  const errBox = $("#errors");
+  const toE164 = (raw) => {
+    const d = raw.replace(/\D/g, "");
+    return d.length === 10 ? "+1" + d : d.length === 11 && d[0] === "1" ? "+" + d : "";
+  };
+  form.addEventListener("submit", (e) => {
+    const errors = [];
+    if (!tradeId) errors.push("Pick your trade (step 1).");
+    const biz = $("#biz").value.trim(), owner = $("#owner").value.trim(), cell = $("#cell").value.trim(), email = $("#email").value.trim();
+    if (!biz) errors.push("Add your business name.");
+    if (!owner) errors.push("Add your name.");
+    if (!toE164(cell)) errors.push("Add a 10-digit US mobile number.");
+    if (!/^\S+@\S+\.\S+$/.test(email)) errors.push("Add a valid email.");
+    const services = [...svcBox.querySelectorAll(".svc")].map((r) => r.read()).filter(Boolean);
+    if (!services.length) errors.push("Keep or add at least one service.");
+    for (const s of services) {
+      if (!s.name) errors.push("Every service needs a name.");
+      else if (s.pricing.type !== "quote" && !(s.pricing.type === "flat" ? s.pricing.low > 0 && s.pricing.high >= s.pricing.low : s.pricing.lowPerUnit > 0 && s.pricing.highPerUnit >= s.pricing.lowPerUnit))
+        errors.push(`${s.name}: enter a low and high price (high at least the low), or choose "Quote on site".`);
+    }
+    const hours = {};
+    for (const row of hoursBox.querySelectorAll(".day")) {
+      if (!$("input[type=checkbox]", row).checked) continue;
+      const [o, c] = row.querySelectorAll("input[type=time]");
+      if (!o.value || !c.value || c.value <= o.value) errors.push(`${$("label", row).textContent}: closing time must be after opening time.`);
+      else hours[row.dataset.day] = [[o.value, c.value]];
+    }
+    if (!Object.keys(hours).length) errors.push("Choose at least one day jobs can be booked.");
+    const review = $("#review").value.trim();
+    if (review && !/^https:\/\/\S+$/.test(review)) errors.push("The review link should start with https://");
+    if (!$("#consent").checked) errors.push("Tick the box to get booking alerts by text, so we can send you bookings.");
+
+    if (errors.length) {
+      e.preventDefault();
+      errBox.textContent = "Almost there:";
+      errBox.append(el("ul", {}, [...new Set(errors)].map((t) => el("li", { textContent: t }))));
+      errBox.classList.add("show");
+      errBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    // Unique ids for added services, in case two have the same name.
+    const seen = new Set();
+    for (const s of services) {
+      let id = s.id, n = 2;
+      while (seen.has(id)) id = `${s.id}-${n++}`;
+      s.id = id; seen.add(id);
+    }
+    const pkg = $("input[name=pkg]:checked").value;
+    const signup = {
+      version: 1, trade: tradeId, businessName: biz, ownerName: owner, ownerPhone: toE164(cell), email,
+      timezone: $("#tz").value, serviceArea: $("#area").value.trim() || undefined, hours,
+      jobMinutes: Number($("#joblen").value), services, faq: $("#faq").value.trim() || undefined,
+      reviewLink: review || undefined, package: pkg, callMode: $("input[name=callmode]:checked").value,
+    };
+    form.elements.business.value = biz;
+    form.elements.phone.value = toE164(cell);
+    form.elements.trade.value = trades.find((t) => t.id === tradeId)?.label || "Other";
+    form.elements.package.value = pkg;
+    form.elements.settings.value = JSON.stringify(signup, null, 2);
+  });
+})();
+</script>
+</body>
+</html>

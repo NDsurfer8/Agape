@@ -36,7 +36,8 @@ cd functions
 npm install
 npm run simulate                    # chat as a customer, offline rules
 OPENAI_API_KEY=sk-... npm run simulate   # same, with the real AI
-npm test                            # 83 tests
+npm test                            # 89 tests
+npm run simulate -- --business ../businesses/some-client.json   # try any business's settings
 ```
 
 In the simulator: `/call` = missed call, `/photo text` = send a photo, `/owner text` = text as the owner (e.g. `/owner BLOCK Fri`), `/reset`, `/quit`.
@@ -81,6 +82,8 @@ For the A2P campaign, describe the use case as *"Customer care: replying to cust
 
 ## Setup
 
+**Step-by-step go-live guide, including the Twilio registration text: [docs/go-live.md](docs/go-live.md).** The short version:
+
 1. **Firebase**
    ```bash
    npm install -g firebase-tools
@@ -99,13 +102,18 @@ For the A2P campaign, describe the use case as *"Customer care: replying to cust
    - *A call comes in*: Webhook, `POST`, `{PUBLIC_BASE_URL}/voice`
    - *A message comes in*: Webhook, `POST`, `{PUBLIC_BASE_URL}/sms`
    - Attach the number to your registered A2P messaging service.
-4. **Add the business**
+4. **Add the business.** Owners fill in `/start` on the website (pick a trade, edit the suggested services and prices, set hours). Copy the `settings` field of their submission from Netlify → Forms → setup into a file, then:
    ```bash
-   cp examples/pool-business.json my-client.json     # edit name, phones, hours, services, prices
+   cd functions
+   npm run activate -- ../signup.json +18085550199        # their Twilio number; writes businesses/<id>.json
    gcloud auth application-default login
-   cd functions && GOOGLE_CLOUD_PROJECT=YOUR-PROJECT npm run add-business -- ../my-client.json
+   GOOGLE_CLOUD_PROJECT=YOUR-PROJECT npm run add-business -- ../businesses/<id>.json
    ```
-   The script checks phone formats, time zone, hours and prices before saving.
+   Both check phone formats, time zone, hours and prices first. `businesses/` is ignored by git because it holds owners' phone numbers. You can also start from `examples/pool-business.json` by hand.
+
+### Trades
+
+`site/trades.json` holds starter services and price ranges for pool service, mobile detailing, pressure washing and junk removal. The sign-up page loads it and the tests check every template works end to end. To add a trade, add an entry there; "Something else" lets owners type their own services.
 
 ### Two ways to connect the owner's phone
 
@@ -133,18 +141,21 @@ functions/src/
   owner.ts      owner text commands (PAUSE, BLOCK...) and replies to customers
   twilio.ts     signature checks, TwiML, sending texts
   store.ts      Firestore (and in-memory for tests)
+  scheduled.ts  hourly runner for jobs/ (reminders, reviews, followups, report)
+  signup.ts     sign-up page answers → business settings
+  validate.ts   checks settings before they're saved
   index.ts      Firebase wiring
-functions/test/ 83 tests
+functions/scripts/ simulate, activate, add-business
+functions/test/ 89 tests
+site/           website; start.html is the sign-up, trades.json the trade templates
 firestore.rules  no direct client access; only the server reads and writes
 ```
 
 ## Next steps (in order of value)
 
-1. **Owner dashboard**: see conversations, edit prices (stepping in and blocking days already work by text)
-2. **Google Calendar sync**, so personal appointments block times too
-3. **Stripe billing** (e.g. $99–$199/month per business) and self-serve sign-up
-4. **Reminders**: day-before text to the customer, with reschedule
-5. **Review requests** after the job
-6. **Monthly "calls rescued" report** for the owner, which shows the value and reduces churn
+1. **First pilots**: follow docs/go-live.md
+2. **Owner dashboard**: see conversations, edit prices (stepping in and blocking days already work by text)
+3. **Google Calendar sync**, so personal appointments block times too
+4. **Stripe billing** and saving sign-ups straight to Firebase (today you copy them from Netlify)
 
 *This is not legal advice: texting rules (TCPA, carrier rules) apply. Texting someone right after they called you, with a clear STOP option, is the common pattern, but check with a professional for your market.*
