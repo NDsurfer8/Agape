@@ -59,6 +59,12 @@ Commands must be the whole text, in any capitals, with or without punctuation (`
 
 The latest alert decides who a reply goes to, so if two alerts arrive close together, check the name in "Sent to …". These settings live in `businesses/{id}/owner/state`, so re-running `add-business` doesn't undo them.
 
+## Automations
+
+Switched on per business under `automations` in the settings; an hourly scheduled run does the work in the business's own time zone.
+
+- **Monthly report** (`monthlyReport`): on the 1st, after 9 AM, the owner gets one text about last month: how many missed callers got a text, how many replied and booked, the estimated value of the work booked, and how many were handed to them.
+
 ## What you need to go live
 
 | Account | What for | Rough cost (check current pricing) |
