@@ -34,6 +34,8 @@ export interface OwnerState {
   blockedDates?: string[];
   /** The customer the owner's next plain text goes to: whoever the latest alert was about. */
   replyTo?: string;
+  /** "YYYY-MM" of the last month the monthly report covered, so it goes out once. */
+  lastReportMonth?: string;
 }
 
 export interface Business extends OwnerState {

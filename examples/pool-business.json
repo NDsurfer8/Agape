@@ -54,5 +54,7 @@
       "pricing": { "type": "quote" }
     }
   ],
+  "automations": {"reminders": true, "reviews": true, "followUps": true, "monthlyReport": true},
+  "reviewLink": "https://g.page/r/EXAMPLE/review",
   "active": true
 }
