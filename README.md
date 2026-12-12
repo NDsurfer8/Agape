@@ -61,8 +61,9 @@ The latest alert decides who a reply goes to, so if two alerts arrive close toge
 
 ## Automations
 
-Switched on per business under `automations` in the settings; an hourly scheduled run does the work in the business's own time zone.
+Switched on per business under `automations` in the settings (missing means off); an hourly scheduled run does the work in the business's own time zone. Customer texts never go out while the business is paused, or to anyone who opted out.
 
+- **Quote follow-ups** (`followUps`): a customer who got a price or times but went quiet gets one nudge 20–48 hours later, between 9 AM and 6 PM local time. Their reply gets fresh open times.
 - **Monthly report** (`monthlyReport`): on the 1st, after 9 AM, the owner gets one text about last month: how many missed callers got a text, how many replied and booked, the estimated value of the work booked, and how many were handed to them.
 
 ## What you need to go live
