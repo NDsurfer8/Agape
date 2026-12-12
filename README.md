@@ -59,6 +59,12 @@ Commands must be the whole text, in any capitals, with or without punctuation (`
 
 The latest alert decides who a reply goes to, so if two alerts arrive close together, check the name in "Sent to …". These settings live in `businesses/{id}/owner/state`, so re-running `add-business` doesn't undo them.
 
+## Automations
+
+An hourly job (`functions/src/scheduled.ts`) runs these per business, each switched on in `automations` in the business settings:
+
+- **Review requests** (`reviews`, needs `reviewLink`): 2 to 26 hours after a job ends, the customer gets one text with the review link, only between 9 AM and 7 PM local time (an evening job is asked the next morning). Never for cancelled or rescheduling bookings or opted-out customers, and at most once per customer every 90 days.
+
 ## What you need to go live
 
 | Account | What for | Rough cost (check current pricing) |

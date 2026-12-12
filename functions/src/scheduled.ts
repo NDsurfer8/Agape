@@ -9,6 +9,7 @@
  */
 import type { HandlerDeps } from "./handlers.ts";
 import type { Business } from "./types.ts";
+import { reviewsJob } from "./jobs/reviews.ts";
 
 export type Job = {
   name: string;
@@ -16,7 +17,9 @@ export type Job = {
   run(b: Business, now: number, d: HandlerDeps): Promise<void>;
 };
 
-export const JOBS: Job[] = [];
+export const JOBS: Job[] = [
+  reviewsJob,
+];
 
 /** Runs every job for every active business. One failure doesn't stop the others. */
 export async function runHourly(d: HandlerDeps, jobs: Job[] = JOBS): Promise<void> {
