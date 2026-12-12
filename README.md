@@ -111,6 +111,12 @@ For the A2P campaign, describe the use case as *"Customer care: replying to cust
 - `faq` and `serviceArea`: facts the AI may use to answer questions
 - `requireAddress`, `missedCallText`, `active`
 
+## Automations
+
+Scheduled texts, run hourly and switched on per business in `automations` (missing means off). None go to paused businesses or opted-out customers.
+
+- **Quote follow-ups** (`followUps`): a customer who got a price or times but went quiet gets one nudge 20–48 hours later, between 9 AM and 6 PM local time. Their reply gets fresh open times.
+
 ## Code map
 
 ```
